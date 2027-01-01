@@ -1,0 +1,2716 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 自动化求职工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233B82F6'/%3E%3Cpath d='M9 11h14v9H9z' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M9 20h14' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<script>
+(function(){
+  try{
+    var f = new URLSearchParams(location.search).get("theme");
+    if (f === "dark" || f === "light"){ document.documentElement.setAttribute("data-theme", f); return; }
+    var s = localStorage.getItem("jm-theme");
+    var h = new Date().getHours();
+    document.documentElement.setAttribute("data-theme", s || ((h>=6&&h<18)?"light":"dark"));
+  }catch(e){}
+})();
+</script>
+<style>
+:root{
+  --r-xs:5px; --r-sm:7px; --r-md:9px; --r-lg:12px; --r-xl:14px;
+  --sans:"PingFang SC",-apple-system,BlinkMacSystemFont,"Helvetica Neue","Microsoft YaHei",sans-serif;
+  --ease:cubic-bezier(.22,.61,.36,1); --sb-w:212px;
+}
+html[data-theme="light"]{
+  --bg:#F1F6FE; --card:#FFFFFF; --card-2:#F5FAFF;
+  --ink:#0F1F38; --ink-2:#41546E; --muted:#5F7288; --dim:#5C6F85;
+  --line:#E3ECF8; --line-2:#D2E0F2;
+  --primary:#3B82F6; --primary-2:#60A5FA; --primary-soft:#EAF2FE; --primary-line:#CFE1FC;
+  --accent:#F97316; --accent-soft:#FFF3E8; --accent-line:#FBDCC2;
+  --cyan:#22B8CF; --cyan-soft:#E6F7FA;
+  --green:#10B981; --green-soft:#E6F8F2;
+  --amber:#F59E0B; --amber-soft:#FFF7E6;
+  --red:#EF4444; --red-soft:#FEECEC;
+  --shadow-sm:0 1px 2px rgba(31,74,140,.04);
+  --shadow:0 2px 8px rgba(31,74,140,.05);
+  --shadow-lg:0 8px 28px rgba(31,74,140,.10);
+  --ring-track:#E7EEF8; --hover:rgba(59,130,246,.05);
+  /* 文字专用色（D4 对比度实测修正）：原 --primary/#3B82F6 在白底仅 3.68:1，不达 4.5:1 */
+  --primary-ink:#2563EB;   /* 5.17:1 on #fff / 4.76:1 on #F1F6FE */
+  --green-ink:#047857;     /* 5.48:1 */
+  --cyan-ink:#0E7490;      /* 5.36:1 */
+  --amber-ink:#B45309;     /* 5.02:1 */
+  --accent-ink:#C2410C;    /* 5.18:1 */
+  --red-ink:#B91C1C;       /* 6.47:1 */
+  /* 实心背景专用（白字需 ≥4.5:1）：原 #3B82F6 = 3.68:1 */
+  --primary-solid:#2563EB;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#07090E; --card:#0E131A; --card-2:#131A23;
+  --ink:#E9EFF7; --ink-2:#B0BDCE; --muted:#8494A8; --dim:#7A8A9E;
+  --line:#1B2430; --line-2:#27333F;
+  --primary:#4A90F7; --primary-2:#6FA9FF; --primary-soft:rgba(74,144,247,.14); --primary-line:rgba(74,144,247,.28);
+  --accent:#FFA24C; --accent-soft:rgba(255,162,76,.12); --accent-line:rgba(255,162,76,.26);
+  --cyan:#2DD4E8; --cyan-soft:rgba(45,212,232,.12);
+  --green:#34D399; --green-soft:rgba(52,211,153,.12);
+  --amber:#FBBF24; --amber-soft:rgba(251,191,36,.12);
+  --red:#F87171; --red-soft:rgba(248,113,113,.12);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+  --shadow:0 2px 6px rgba(0,0,0,.28);
+  --shadow-lg:0 10px 30px rgba(0,0,0,.42);
+  --ring-track:rgba(255,255,255,.08); --hover:rgba(255,255,255,.04);
+  /* 文字专用色（深色底实测均 ≥5.8:1） */
+  --primary-ink:#6FA9FF;
+  --green-ink:#34D399;
+  --cyan-ink:#2DD4E8;
+  --amber-ink:#FBBF24;
+  --accent-ink:#FFA24C;
+  --red-ink:#F87171;
+  /* 实心背景专用（白字 5.53:1）：原 #4A90F7 = 3.17:1 */
+  --primary-solid:#2A66C4;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:13px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;min-height:100vh}
+a{color:var(--primary-ink);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:"SF Mono",Menlo,monospace;font-size:11.5px;background:var(--primary-soft);color:var(--primary-ink);padding:1px 5px;border-radius:4px}
+::selection{background:var(--primary-soft);color:var(--primary-ink)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:5px;border:2px solid transparent;background-clip:content-box}
+
+/* 侧栏 */
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sb-w);z-index:30;display:flex;flex-direction:column;
+  background:var(--card);border-right:1px solid var(--line);transition:transform .24s var(--ease)}
+.sb-brand{display:flex;align-items:center;gap:9px;padding:18px 16px 4px}
+.sb-mark{width:28px;height:28px;border-radius:8px;flex-shrink:0;position:relative;
+  background:linear-gradient(135deg,#3B82F6,#66B6FF);box-shadow:0 3px 10px rgba(59,130,246,.22)}
+.sb-mark::before{content:"";position:absolute;left:7.5px;top:6.5px;width:13px;height:10px;border:1.7px solid #fff;border-radius:2px;border-bottom-width:3px}
+.sb-mark::after{content:"";position:absolute;left:11px;top:11px;width:5px;height:4px;background:#fff;border-radius:1px}
+.sb-brand h1{font-size:11.5px;margin:0;font-weight:650;line-height:1.4;letter-spacing:-.01em}
+.sb-brand .sub{font-size:8.5px;color:var(--dim);letter-spacing:.12em;margin-top:1px}
+.sb-nav{padding:14px 8px 0;display:flex;flex-direction:column;gap:1px;flex:1;overflow-y:auto}
+.sb-nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r-sm);
+  color:var(--ink-2);font-size:12.5px;font-weight:500;text-decoration:none;transition:all .15s var(--ease)}
+.sb-nav a:hover{background:var(--hover);color:var(--primary-ink);text-decoration:none}
+.sb-nav a.on{background:var(--primary-solid);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(59,130,246,.22)}
+.sb-nav .ico{width:15px;text-align:center;font-size:11px;opacity:.9}
+.sb-nav .bdg{margin-left:auto;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink)}
+.sb-nav a.on .bdg{background:rgba(255,255,255,.24);color:#fff}
+.sb-foot{padding:12px 16px 16px;border-top:1px solid var(--line);font-size:9.5px;color:var(--dim);line-height:1.6}
+.sb-foot .r{display:flex;justify-content:space-between;gap:6px;margin-bottom:3px;white-space:nowrap}
+.sb-foot .r b{color:var(--muted);font-weight:600}
+
+/* 主区 */
+.main{margin-left:var(--sb-w);padding:0 28px 64px;max-width:1240px}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;
+  padding:14px 0 12px;margin-bottom:16px;background:color-mix(in srgb,var(--bg) 90%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.topbar h2{font-size:16px;margin:0;font-weight:650;letter-spacing:-.015em}
+.topbar .crumb{font-size:10.5px;color:var(--dim)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dirsel{display:flex;border:1px solid var(--line-2);border-radius:var(--r-sm);overflow:hidden;background:var(--card)}
+.dirsel button{height:26px;padding:0 11px;border:0;border-right:1px solid var(--line);background:transparent;
+  color:var(--ink-2);font-size:11.5px;font-family:inherit;font-weight:500;cursor:pointer;transition:all .14s;white-space:nowrap}
+.dirsel button:last-child{border-right:0}
+.dirsel button:hover{background:var(--hover);color:var(--primary-ink)}
+.dirsel button.on{background:var(--primary-solid);color:#fff;font-weight:600}
+.btn-ghost{height:26px;padding:0 10px;border-radius:var(--r-sm);border:1px solid var(--line-2);
+  background:var(--card);color:var(--ink-2);font-size:11px;font-family:inherit;font-weight:500;cursor:pointer;
+  transition:all .14s;display:inline-flex;align-items:center;gap:4px}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary-ink);background:var(--primary-soft)}
+.theme-switch{width:46px;height:26px;border-radius:20px;border:1px solid var(--primary-line);background:var(--primary-soft);cursor:pointer;position:relative;flex-shrink:0}
+.theme-switch .knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--card);
+  box-shadow:0 1px 4px rgba(20,40,80,.22);display:grid;place-items:center;font-size:9px;color:var(--primary-ink);
+  transition:transform .28s cubic-bezier(.34,1.32,.64,1),background-color .25s,color .25s}
+html[data-theme="dark"] .theme-switch .knob{transform:translateX(20px);background:#2A323C;color:#CFE0FF}
+.menu-btn{display:none;width:28px;height:26px;border-radius:var(--r-sm);border:1px solid var(--line-2);
+  background:var(--card);color:var(--ink-2);cursor:pointer;font-size:14px;align-items:center;justify-content:center}
+
+/* 页面 */
+.page{display:none;animation:fadeIn .2s var(--ease)}
+.page.on{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.sec-h{display:flex;align-items:baseline;gap:9px;margin:0 0 11px}
+.sec-h h3{font-size:13.5px;margin:0;font-weight:650;display:flex;align-items:center;gap:7px}
+.sec-h h3::before{content:"";width:3px;height:12px;border-radius:2px;background:var(--primary)}
+.sec-h .desc{font-size:10.5px;color:var(--muted)}
+.sec-h .right{margin-left:auto;font-size:10.5px;color:var(--dim)}
+
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 13px;
+  cursor:pointer;transition:all .16s var(--ease)}
+.kpi:hover{border-color:var(--primary-line);transform:translateY(-1px);box-shadow:var(--shadow)}
+.kpi .l{font-size:10px;color:var(--muted)}
+.kpi .v{font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-top:4px}
+.kpi .f{font-size:9.5px;color:var(--dim);margin-top:2px}
+.kpi.k1 .v{color:var(--primary-ink)} .kpi.k2 .v{color:var(--accent-ink)} .kpi.k3 .v{color:var(--amber-ink)}
+.kpi.k4 .v{color:var(--green-ink)} .kpi.k5 .v{color:var(--cyan-ink)}
+
+.split{display:grid;grid-template-columns:1fr 340px;gap:12px;margin-bottom:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.box-h{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card-2)}
+.box-h b{font-size:11.5px;font-weight:650}
+.box-h .r{margin-left:auto;font-size:10px;color:var(--dim)}
+.box-b{padding:12px 14px}
+
+.stage{display:flex;align-items:center;gap:9px;margin-bottom:9px;font-size:11.5px}
+.stage:last-child{margin-bottom:0}
+.stage .n{width:82px;color:var(--muted);flex-shrink:0;line-height:1.35;overflow-wrap:anywhere}
+.stage .bar{flex:1;height:7px;border-radius:4px;background:var(--ring-track);overflow:hidden}
+.stage .bar i{display:block;height:100%;border-radius:4px;transition:width .6s var(--ease)}
+.stage .c{width:26px;text-align:right;font-weight:700;color:var(--ink-2)}
+
+.todo{display:flex;align-items:flex-start;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:11.5px}
+.todo:last-child{border-bottom:0}
+.todo .dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.todo .m{flex:1;color:var(--ink-2);line-height:1.55}
+.todo .m b{color:var(--ink);font-weight:600}
+.todo .tm{font-size:9.5px;color:var(--dim);flex-shrink:0}
+
+/* 决策台 Top 榜：窄容器（约 340px）专用紧凑网格，避免匹配分被裁切 */
+#deckTop .orow{
+  grid-template-columns:24px minmax(0,1fr) auto 44px;
+  gap:8px;padding:9px 12px;
+}
+#deckTop .orow .logo{width:24px;height:24px;border-radius:6px;font-size:9px}
+#deckTop .orow .pay{display:none}          /* 薪资让位给匹配分（详情内可见） */
+#deckTop .orow .act{display:none}          /* 状态标签并入标题行 */
+#deckTop .orow .t{font-size:11.5px}
+#deckTop .orow .c{font-size:9.5px}
+#deckTop .orow .sc{font-size:13px;width:44px}
+/* 标题行内联状态徽标 */
+#deckTop .orow .dtag{display:inline-block;margin-left:5px;vertical-align:middle}
+
+.orow{display:grid;grid-template-columns:30px 1fr 76px 70px 76px;gap:10px;align-items:center;
+  padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .14s}
+.orow:last-child{border-bottom:0}
+.orow:hover{background:var(--hover)}
+.orow .logo{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-size:10px;font-weight:750}
+.orow .t{font-size:12px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orow .c{font-size:10px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orow .pay{font-size:11px;font-weight:600;color:var(--ink-2);text-align:right;white-space:nowrap}
+.orow .sc{font-size:14px;font-weight:800;text-align:right;letter-spacing:-.03em}
+.orow .act{text-align:right}
+
+.toolbar{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.trow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.trow .lbl{font-size:9.5px;color:var(--dim);width:32px;flex-shrink:0;letter-spacing:.06em;font-weight:600}
+.fchip{height:24px;padding:0 10px;border-radius:16px;border:1px solid var(--line-2);background:transparent;
+  color:var(--ink-2);font-size:11px;font-family:inherit;font-weight:500;cursor:pointer;transition:all .14s;
+  display:inline-flex;align-items:center;gap:4px}
+.fchip:hover{border-color:var(--primary);color:var(--primary-ink)}
+.fchip.on{background:var(--primary-solid);border-color:var(--primary-solid);color:#fff;font-weight:600}
+.fchip.zero{opacity:.45;border-style:dashed}
+.fchip .n{font-size:9px;opacity:.7;font-weight:600}
+.fsearch{height:26px;width:100%;max-width:280px;padding:0 10px;border-radius:var(--r-sm);
+  border:1px solid var(--line-2);background:var(--card-2);color:var(--ink);font-size:11.5px;font-family:inherit;
+  outline:none;transition:all .14s}
+.fsearch:focus{background:var(--card);border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+
+.tbl-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.jtable{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}
+.jtable th{text-align:left;font-size:9.5px;font-weight:700;color:var(--dim);letter-spacing:.06em;
+  padding:9px 12px;background:var(--card-2);border-bottom:1px solid var(--line)}
+.jtable td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle;word-break:break-word}
+.jtable tr:last-child td{border-bottom:0}
+.jtable tbody tr{cursor:pointer;transition:background .13s}
+.jtable tbody tr:hover{background:var(--hover)}
+.jtable .job-t{font-weight:600;color:var(--ink);font-size:12px;line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.jtable .job-c{font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jtable .pay{font-size:11px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.jtable .city{font-size:10.5px;color:var(--muted)}
+.jtable .sc{font-size:13.5px;font-weight:800;letter-spacing:-.03em;text-align:right;white-space:nowrap}
+.jtable .tm{font-size:9.5px;color:var(--dim);white-space:nowrap}
+.jtable .src{display:flex;flex-wrap:wrap;gap:3px}
+
+.tag{font-size:9.5px;padding:1.5px 7px;border-radius:4px;font-weight:500;white-space:nowrap;
+  background:var(--card-2);color:var(--ink-2);border:1px solid var(--line)}
+.tag.d1{background:var(--primary-soft);color:var(--primary-ink);border-color:var(--primary-line)}
+.tag.d2{background:var(--cyan-soft);color:var(--cyan-ink);border-color:transparent}
+.tag.d3{background:var(--green-soft);color:var(--green-ink);border-color:transparent}
+.tag.d4{background:var(--amber-soft);color:var(--amber-ink);border-color:transparent}
+.tag.d0{background:var(--card-2);color:var(--dim);border-color:var(--line)}
+.pchip{font-size:9.5px;padding:1.5px 6px;border-radius:4px;background:var(--card-2);color:var(--muted);
+  border:1px solid var(--line);white-space:nowrap}
+.pchip.dup{background:var(--primary-soft);color:var(--primary-ink);border-color:var(--primary-line);font-weight:600}
+.pchip.agg{background:var(--amber-soft);color:var(--amber-ink);border-color:var(--amber-line);font-weight:600}
+.mini-btn.go{background:var(--green-soft);color:var(--green-ink);border-color:transparent;font-weight:600}
+.mini-btn.go:hover{background:var(--green);color:#fff;border-color:transparent}
+.mini-btn{height:23px;padding:0 8px;border-radius:var(--r-xs);border:1px solid var(--line-2);background:var(--card);
+  color:var(--ink-2);font-size:10px;font-family:inherit;font-weight:500;cursor:pointer;transition:all .13s;white-space:nowrap}
+.mini-btn:hover{border-color:var(--primary);color:var(--primary-ink);background:var(--primary-soft)}
+.mini-btn.on{background:var(--green-soft);color:var(--green-ink);border-color:transparent;font-weight:600}
+
+/* 弹窗 */
+.mo{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:22px}
+.mo.on{display:flex}
+.mo-mask{position:absolute;inset:0;background:rgba(9,18,34,.46);backdrop-filter:blur(3px)}
+html[data-theme="dark"] .mo-mask{background:rgba(0,0,0,.64)}
+.mo-panel{position:relative;width:100%;max-width:900px;max-height:88vh;background:var(--card);
+  border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:0 24px 64px rgba(9,25,50,.28);
+  display:flex;flex-direction:column;animation:moIn .2s var(--ease)}
+@keyframes moIn{from{transform:translateY(10px) scale(.99)}to{transform:none}}
+.mo-hd{display:flex;align-items:flex-start;gap:11px;padding:16px 18px 13px;border-bottom:1px solid var(--line)}
+.mo-hd .logo-box{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;font-size:11.5px;font-weight:750;flex-shrink:0}
+.mo-title{flex:1;min-width:0}
+.mo-title h3{margin:0;font-size:14.5px;font-weight:650;letter-spacing:-.012em;line-height:1.4}
+.mo-meta{font-size:11px;color:var(--muted);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.mo-meta b{color:var(--ink-2);font-weight:600}
+.mo-score{flex-shrink:0;text-align:right}
+.mo-score .v{font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.mo-score .l{font-size:9.5px;font-weight:600;margin-top:2px}
+.mo-x{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);
+  font-size:15px;cursor:pointer;flex-shrink:0;line-height:1;transition:all .13s;font-family:inherit}
+.mo-x:hover{background:var(--card-2);color:var(--ink)}
+.tabs{display:flex;gap:0;padding:0 18px;border-bottom:1px solid var(--line);background:var(--card-2);
+  overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{height:34px;padding:0 13px;border:0;border-bottom:2px solid transparent;background:transparent;
+  color:var(--muted);font-size:11.5px;font-family:inherit;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .14s}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--primary-ink);border-bottom-color:var(--primary);font-weight:650}
+.mo-bd{padding:14px 18px 18px;overflow-y:auto;flex:1}
+.tabpane{display:none}
+.tabpane.on{display:block;animation:fadeIn .18s var(--ease)}
+.mo-ft{display:flex;align-items:center;gap:7px;padding:11px 18px;border-top:1px solid var(--line);
+  background:var(--card-2);border-radius:0 0 var(--r-xl) var(--r-xl);flex-wrap:wrap}
+.mo-ft .spacer{flex:1}
+
+.blk{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.blk:first-child{border-top:0;padding-top:0;margin-top:0}
+.blk h5{font-size:9.5px;letter-spacing:.09em;color:var(--dim);font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:5px}
+.blk h5::before{content:"";width:2px;height:8px;border-radius:1px;background:var(--primary)}
+.kv{display:grid;grid-template-columns:76px 1fr;gap:6px 12px;font-size:11.5px;margin:0}
+.kv dt{color:var(--dim)}
+.kv dd{margin:0;color:var(--ink-2)}
+.dim-row{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.dim-row .l{width:76px;font-size:10.5px;color:var(--muted);flex-shrink:0;display:flex;align-items:center;gap:4px}
+.dim-row .t{flex:1;height:4px;border-radius:2px;background:var(--ring-track);overflow:hidden}
+.dim-row .t i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--primary),var(--cyan));transition:width .6s var(--ease)}
+.dim-row.rule .t i{background:linear-gradient(90deg,var(--muted),var(--line-2))}
+.dim-row .v{width:36px;text-align:right;font-size:10px;color:var(--dim);font-weight:600}
+/* N10：证据分 / 规则分图标与图例 */
+.dim-ico{font-style:normal;font-size:9.5px;line-height:1;width:13px;text-align:center;flex-shrink:0;
+  border-radius:3px;padding:1px 0}
+.dim-ico.evidence{color:var(--primary-ink);background:var(--primary-soft)}
+.dim-ico.rule{color:var(--muted);background:var(--card-2);border:1px solid var(--line);font-weight:700;font-size:9px}
+.dim-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:9px;
+  padding:6px 8px;border:1px dashed var(--line-2);border-radius:var(--r-sm);background:var(--card-2)}
+.dim-lg{font-size:9.5px;color:var(--dim);line-height:1.5}
+.dim-lg.ev{color:var(--primary-ink);font-weight:700}
+.dim-lg.rl{color:var(--muted);font-weight:700;border-left:1px solid var(--line-2);padding-left:8px;margin-left:2px}
+/* N10：score_kind 徽标 */
+.sk-badge{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:700;
+  padding:1px 6px;border-radius:99px;border:1px solid var(--line-2);background:var(--card-2);
+  color:var(--muted);cursor:help;vertical-align:middle;white-space:nowrap}
+.sk-badge.d3{color:var(--green-ink);border-color:var(--green-soft);background:var(--green-soft)}
+.sk-badge.d2{color:var(--cyan-ink);border-color:var(--cyan-soft);background:var(--cyan-soft)}
+.sk-badge.d4{color:var(--amber-ink);border-color:var(--amber-soft);background:var(--amber-soft)}
+.kws{display:flex;gap:5px;flex-wrap:wrap}
+.kw{font-size:10.5px;padding:2.5px 8px;border-radius:4px;border:1px solid var(--line);background:var(--card-2);color:var(--muted)}
+.kw.h1{border-color:transparent;background:var(--green-soft);color:var(--green-ink);font-weight:600}
+.kw.h5{border-color:transparent;background:var(--amber-soft);color:var(--amber-ink);font-weight:600}
+.kw.h0{border-color:var(--line);color:var(--dim);text-decoration:line-through;opacity:.65}
+.pairs{border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden}
+.pr{display:grid;grid-template-columns:1fr 26px 1fr;border-bottom:1px solid var(--line)}
+.pr:last-child{border-bottom:0}
+.pr .a,.pr .b{padding:9px 11px;font-size:11px;line-height:1.6}
+.pr .a{color:var(--ink)}
+.pr .b{color:var(--ink-2);background:var(--card-2)}
+.pr .a em,.pr .b em{display:block;font-style:normal;font-size:8.5px;color:var(--dim);letter-spacing:.07em;font-weight:700;margin-bottom:2px}
+.pr .m{display:grid;place-items:center;background:var(--card-2);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.pr .m i{width:6px;height:6px;border-radius:50%}
+.d3{background:var(--green)}.d2{background:var(--amber)}.d1{background:var(--dim)}.d0{background:var(--line-2)}
+.note-box{padding:10px 12px;border-radius:var(--r-sm);background:var(--amber-soft);border:1px solid var(--accent-line);
+  font-size:11px;line-height:1.65;color:var(--ink-2)}
+.note-box b{color:var(--amber-ink);font-weight:700}
+.jd-box{background:var(--card-2);border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:11px 13px;font-size:11.5px;line-height:1.75;color:var(--ink-2);max-height:260px;overflow-y:auto}
+
+/* 投递中心 */
+.ap-grid{display:grid;grid-template-columns:1fr 380px;gap:12px;align-items:start}
+.chat{height:440px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:7px;max-width:82%}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.avatar{width:24px;height:24px;border-radius:7px;flex-shrink:0;display:grid;place-items:center;font-size:9px;font-weight:700}
+.msg.me .avatar{background:var(--primary);color:#fff}
+.msg.hr .avatar{background:var(--card-2);color:var(--muted);border:1px solid var(--line)}
+.bubble{padding:8px 11px;border-radius:11px;font-size:11.5px;line-height:1.65;background:var(--card-2);
+  color:var(--ink-2);border:1px solid var(--line)}
+.msg.me .bubble{background:var(--primary);color:#fff;border-color:transparent}
+.bubble .tm{display:block;font-size:9px;opacity:.62;margin-top:3px}
+.msg.draft .bubble{background:var(--amber-soft);color:var(--ink-2);border:1px dashed var(--accent-line)}
+.msg.draft .avatar{background:var(--amber-soft);color:var(--amber-ink);border:1px solid var(--accent-line)}
+
+.empty{background:var(--card);border:1px dashed var(--line-2);border-radius:var(--r-md);padding:40px 22px;text-align:center}
+.empty .ico{width:38px;height:38px;margin:0 auto 10px;border-radius:10px;background:var(--primary-soft);
+  display:grid;place-items:center;font-size:15px;color:var(--primary-ink)}
+.empty .t{font-size:12.5px;color:var(--ink-2);font-weight:600;margin-bottom:5px}
+.empty .s{font-size:11px;color:var(--dim);line-height:1.7;max-width:400px;margin:0 auto}
+
+.hint{display:flex;align-items:flex-start;gap:6px;padding:8px 11px;border-radius:var(--r-sm);
+  background:var(--primary-soft);border:1px solid var(--primary-line);font-size:10.5px;line-height:1.55;
+  color:var(--ink-2);margin-bottom:10px}
+.hint b{color:var(--primary-ink);font-weight:700}
+.hint.warn{background:var(--amber-soft);border-color:var(--accent-line)}
+.hint.warn b{color:var(--amber-ink)}
+
+@media (max-width:1180px){
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .split,.ap-grid{grid-template-columns:1fr}
+  .orow{grid-template-columns:28px 1fr 66px 62px 70px}
+  /* 中屏允许公司名换行，避免 nowrap 截断 */
+  .jtable .job-c{white-space:normal;overflow:hidden;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .orow .t{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+}
+@media (max-width:900px){
+  .sidebar{transform:translateX(-100%);width:240px;box-shadow:var(--shadow-lg);visibility:hidden}
+  .sidebar.open{transform:none;visibility:visible}
+  /* 侧栏展开时加遮罩：点击空白处可关闭，避免侧栏覆盖菜单按钮后无法退出 */
+  .sb-mask{
+    position:fixed;inset:0;z-index:29;background:rgba(9,18,34,.42);
+    opacity:0;pointer-events:none;transition:opacity .22s var(--ease);
+  }
+  .sb-mask.on{opacity:1;pointer-events:auto}
+  .main{margin-left:0;padding:0 14px 56px}
+  .topbar{position:static;padding:12px 0 10px}
+  .menu-btn{display:inline-flex}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .jtable th:nth-child(3),.jtable td:nth-child(3),
+  .jtable th:nth-child(5),.jtable td:nth-child(5){display:none}
+  .pr{grid-template-columns:1fr}
+  .pr .m{display:none}
+  .chat{height:300px}
+}
+.refmark{
+  display:inline-block;font-size:11px;font-weight:700;vertical-align:super;
+  color:var(--amber);background:var(--amber-soft);border-radius:3px;
+  padding:0 3px;margin-left:2px;line-height:1.5;
+}
+.qbar{
+  display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;
+  padding:10px 12px;border-radius:var(--r-sm);margin-bottom:10px;
+  background:var(--card-2);border:1px solid var(--line);font-size:11px;line-height:1.6;
+}
+.qbar.warn{background:var(--amber-soft);border-color:var(--amber)}
+.qbar.bad{background:var(--accent-soft);border-color:var(--accent-line)}
+.qbar b{color:var(--ink)}
+.jd-snap{
+  max-height:260px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;
+  font-size:11px;line-height:1.75;color:var(--ink-2);
+  background:var(--card-2);border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:10px 12px;
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ============ 打印样式（H3）：岗位清单可打印成一页 ============ */
+@media print{
+  :root, html[data-theme="light"], html[data-theme="dark"]{
+    --bg:#fff; --card:#fff; --card-2:#fff; --ink:#000; --ink-2:#222;
+    --muted:#444; --dim:#555; --line:#bbb; --line-2:#999;
+    --primary:#000; --primary-soft:#f2f2f2; --primary-line:#bbb;
+    --accent:#000; --accent-soft:#f2f2f2; --accent-line:#bbb;
+    --cyan:#000; --cyan-soft:#f2f2f2; --green:#000; --green-soft:#f2f2f2;
+    --amber:#000; --amber-soft:#f2f2f2; --red:#000; --red-soft:#f2f2f2;
+    --shadow:none; --shadow-sm:none; --shadow-lg:none;
+  }
+  @page{ size:A4 landscape; margin:10mm; }
+  body{background:#fff !important;color:#000 !important;font-size:9pt}
+  .sidebar,.topbar,.toolbar,.sec-h .right,.mo,.skip-link,#ariaLive,
+  .deck-alt,.mini-btn,.theme-switch,.menu-btn,.btn-ghost,.refmark{display:none !important}
+  .main{margin:0 !important;padding:0 !important;max-width:none !important}
+  .page{display:none !important}
+  .page.on{display:block !important}
+  /* 打印时始终输出岗位清单（即便当前不在 jobs 视图） */
+  #page-jobs{display:block !important}
+  #page-overview,#page-deck,#page-apply,#page-resume,#page-auto,#page-track{display:none !important}
+  .tbl-wrap{border:1px solid #999;border-radius:0;overflow:visible}
+  .jtable{font-size:8.5pt;table-layout:fixed}
+  .jtable th{background:#eee !important;color:#000 !important;border-bottom:1px solid #999;padding:3px 5px}
+  .jtable td{border-bottom:1px solid #ddd;padding:3px 5px;color:#000 !important}
+  .jtable tbody tr{page-break-inside:avoid;break-inside:avoid}
+  .jtable .job-t{font-size:9pt;color:#000;display:block;-webkit-line-clamp:unset}
+  .jtable .job-c{color:#333;white-space:normal}
+  .tag,.pchip{border:1px solid #999 !important;background:#fff !important;color:#000 !important;font-size:7.5pt}
+  .sc{color:#000 !important}
+  a{color:#000 !important;text-decoration:none}
+  /* 打印头 */
+  #page-jobs::before{
+    content:"岗位清单 · 打印于 " attr(data-print-time);
+    display:block;font-size:11pt;font-weight:700;margin-bottom:6px;
+  }
+}
+
+/* 键盘可达性：清晰焦点环（T8） */
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
+.jtable tbody tr:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;background:var(--hover)}
+.sb-nav a:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.skip-link{
+  position:absolute;left:-9999px;top:0;z-index:300;
+  padding:8px 14px;background:var(--primary);color:#fff;border-radius:0 0 var(--r-sm) 0;
+  font-size:12px;font-weight:600;
+}
+.skip-link:focus{left:0}
+
+/* ============ 决策台（第六视图 #deck） ============ */
+.deck-hl{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;
+  padding:13px 15px;border-radius:var(--r-md);margin-bottom:14px;
+  background:linear-gradient(90deg,var(--primary-soft),var(--cyan-soft));
+  border:1px solid var(--primary-line);font-size:14px;font-weight:650;color:var(--ink);
+}
+.deck-hl .lbl{white-space:nowrap}
+.deck-hl .names{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:4px}
+.deck-hl .sep{color:var(--dim)}
+.dh-name{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;
+  font-size:12.5px;font-weight:650;background:var(--card);border:1px solid var(--primary-line);color:var(--primary);
+  cursor:pointer;transition:all .14s;
+}
+.dh-name i{font-style:normal;font-size:10.5px;color:var(--muted)}
+.dh-name:hover{background:var(--primary);color:#fff}
+.dh-name:hover i{color:rgba(255,255,255,.75)}
+.deck-hl.empty{background:var(--card-2);border-color:var(--line);color:var(--ink-2);font-weight:500}
+
+.deck-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:10px}
+.deck-card{
+  border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);
+  padding:12px;display:flex;flex-direction:column;gap:7px;transition:all .16s var(--ease);
+}
+.deck-card:hover{border-color:var(--primary-line);box-shadow:var(--shadow)}
+.deck-card.marked{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.dc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dc-title{font-size:13px;font-weight:650;line-height:1.4;overflow-wrap:anywhere}
+.dc-co{font-size:10.5px;color:var(--muted);overflow-wrap:anywhere}
+.dc-why,.dc-gap{
+  font-size:11px;color:var(--ink-2);line-height:1.55;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.dc-why b{color:var(--primary-ink);font-weight:650}
+.dc-gap b{color:var(--accent-ink);font-weight:650}
+.dc-btns{display:flex;gap:6px;margin-top:auto;padding-top:5px}
+.dc-btns .mini-btn{flex:1;height:26px;font-size:10.5px}
+
+.deck-alt{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:10.5px;color:var(--muted);padding-bottom:4px}
+.deck-alt b{color:var(--ink-2);font-weight:650}
+.alt-c{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;
+  border:1px solid var(--line-2);background:var(--card);font-size:10.5px;color:var(--ink-2);cursor:pointer;
+}
+.alt-c i{font-style:normal;color:var(--muted);font-size:9.5px}
+.alt-c:hover{border-color:var(--primary);color:var(--primary-ink)}
+
+@media (max-width:1180px){ .deck-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:680px){ .deck-grid{grid-template-columns:1fr} }
+
+/* 移动端专用元素：桌面隐藏，≤480 显示（T6） */
+.m-only{display:none}
+@media (max-width:480px){
+  .m-only{display:inline-flex;align-items:center}
+}
+
+/* ============ 移动端 ≤480（T6）：表格转卡片、触控 ≥44px ============ */
+@media (max-width:480px){
+  body{font-size:14px}
+  .main{padding:0 10px 56px}
+  .topbar{padding:8px 0 6px;gap:6px 8px;flex-wrap:wrap;min-width:0}
+  .topbar h2{font-size:16px;flex:1 1 auto;min-width:0;line-height:1.3}
+  .topbar .crumb{display:none}
+  /* 关键：让 .top-right 不参与布局盒（display:contents），其子项直接成为 topbar 的 flex 项。
+     这样「刷新/主题」与标题同行，方向条独占第二行，避免 top-right 被撑成两行（原 165px 高）。 */
+  .top-right{display:contents}
+  .btn-ghost{height:30px;font-size:12px;padding:0 9px;flex:none}
+  .theme-switch{width:48px;height:30px;flex:none}
+  .theme-switch .knob{width:24px;height:24px}
+  html[data-theme="dark"] .theme-switch .knob{transform:translateX(18px)}
+  /* 方向条独占一行，宽度受父容器约束（避免 540px 溢出） */
+  .dirsel{
+    order:3;flex:1 0 100%;width:100%;max-width:100%;min-width:0;
+    display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .dirsel::-webkit-scrollbar{display:none}
+  .dirsel button{flex:0 0 auto;height:30px;font-size:12px;padding:0 10px;white-space:nowrap}
+  .menu-btn{width:34px;height:30px;font-size:16px;flex:none}
+
+  .kpis{grid-template-columns:repeat(2,1fr);gap:8px}
+  .kpi{padding:10px}
+  .kpi .v{font-size:19px}
+
+  /* 表格 → 卡片 */
+  .tbl-wrap{background:transparent;border:0;border-radius:0;overflow:visible}
+  .jtable{display:block;width:100%}
+  .jtable thead{display:none}
+  .jtable tbody{display:flex;flex-direction:column;gap:8px}
+  .jtable tbody tr{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:
+      "title score" "company company" "meta act";
+    gap:6px 8px;padding:11px 12px;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--r-md);cursor:pointer;
+    min-width:0;align-items:center;
+  }
+  .jtable tbody tr:hover{background:var(--card)}
+  .jtable td{display:block;padding:0;border:0;word-break:break-word;min-width:0;max-width:100%}
+  .jtable td:nth-child(1){grid-area:title;min-width:0}
+  .jtable td:nth-child(2){display:none}          /* 薪酬并入 meta 行 */
+  .jtable td:nth-child(3){display:none}          /* 城市并入 meta 行 */
+  .jtable td:nth-child(4){grid-area:meta;display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
+  .jtable td:nth-child(5){display:none}          /* 方向并入 meta 行 */
+  .jtable td:nth-child(6){grid-area:score;text-align:right;white-space:nowrap;font-size:16px;font-weight:800}
+  .jtable td:nth-child(7){display:none}          /* 状态并入 meta 行 */
+  .jtable td:nth-child(8){grid-area:act;text-align:right}
+  .jtable td:nth-child(8) .mini-btn{height:30px;font-size:11.5px;padding:0 10px}
+  .jtable .job-t{font-size:14px;-webkit-line-clamp:3}
+  .jtable .job-c{font-size:12px}
+  .jtable .sc{font-size:16px}
+  .jtable td:nth-child(2)::before{content:"";}
+  .mini-btn{height:34px;font-size:12px;padding:0 12px}
+  .fchip{height:32px;font-size:12px}
+  .fsearch{height:36px;font-size:13px;max-width:none}
+  .toolbar{padding:9px 10px;gap:7px;min-width:0;max-width:100%;overflow:hidden}
+  .trow .lbl{width:28px;font-size:10px;flex:none}
+  /* 筛选 chips 单行横滚，避免占满首屏；容器裁切防止内部元素计入页面 scrollWidth */
+  .trow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;padding-bottom:1px;min-width:0;max-width:100%}
+  .trow::-webkit-scrollbar{display:none}
+  /* 搜索行不参与整行横滚：允许换行，搜索框独占整行（否则会被"更多筛选"挤到 22px）；
+     但平台 chips 自身仍是横滚容器，不能靠 overflow:visible 让它撑破视口 */
+  .trow:has(.fsearch){flex-wrap:wrap;overflow:visible}
+  #fPlat,#fRole,#fKind,#fScale,#fChannel,#fTier,#fSort{flex-wrap:nowrap!important;flex:0 0 auto}
+  /* 搜索行里的平台 chips：占满一行并自行横滚（含右侧渐隐提示可滑） */
+  .trow:has(.fsearch) #fPlat{
+    flex:1 1 100%;min-width:0;max-width:100%;
+    overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;padding-bottom:1px;
+  }
+  .trow:has(.fsearch) #fPlat::-webkit-scrollbar{display:none}
+  .fchip{flex:0 0 auto;height:32px;font-size:12px}
+  #btnMore{margin-left:auto;flex:none;height:30px}
+  .fsearch{height:34px;font-size:13px;max-width:none;flex:1 1 100%;min-width:0}
+  .sec-h h3{font-size:14px}
+
+  /* 决策台 */
+  .deck-hl{font-size:13px;padding:11px 12px}
+  .deck-grid{gap:9px}
+  .deck-card{padding:11px}
+  .dc-title{font-size:14px}
+  .dc-btns .mini-btn{height:36px;font-size:12px}
+
+  /* 概览重点机会行 */
+  .orow{grid-template-columns:28px 1fr auto;gap:8px;padding:10px 12px}
+  .orow .pay,.orow .act{display:none}
+  .orow .t{white-space:normal;font-size:13px}
+  .orow .sc{font-size:15px}
+
+  /* 弹窗底部抽屉 */
+  .mo-panel{max-height:94vh;height:94vh}
+  .mo-ft .mini-btn{height:38px;font-size:12.5px}
+  .blk h5{font-size:10.5px}
+  .kv{grid-template-columns:70px 1fr;font-size:12px}
+  .jd-snap,.jd-box{font-size:12px}
+
+  /* 投递中心 */
+  .ap-grid{grid-template-columns:1fr}
+  .chat{height:260px}
+
+  /* 侧栏加宽便于触控 */
+  .sidebar{width:250px}
+  .sb-nav a{padding:11px 12px;font-size:14px}
+
+  /* 其他视图窄屏兜底：容器与表格不撑破视口 */
+  .main,.page,.box,.box-b,.split,.ap-grid,.info-grid{min-width:0;max-width:100%}
+  .split,.ap-grid{grid-template-columns:1fr !important}
+  .box-b{padding:10px}
+  .stage{flex-wrap:wrap;gap:6px}
+  .stage .n{width:auto;min-width:56px}
+  .stage .bar{min-width:80px}
+  #resBox,#pmBox{max-width:100%;min-width:0;overflow:hidden}
+  .kv{grid-template-columns:64px 1fr;font-size:12px}
+  .kv dd{overflow-wrap:anywhere;min-width:0}
+
+  /* 触控区 ≥44px（D2 实测补齐）：所有可点元素统一最小 44×44 */
+  .menu-btn{width:44px;height:44px;font-size:18px}
+  .btn-ghost{height:44px;font-size:14px;padding:0 14px;min-width:44px}
+  .theme-switch{width:56px;height:44px;border-radius:22px}
+  .theme-switch .knob{width:36px;height:36px;top:4px;left:4px;font-size:22px;line-height:1}
+  #themeIco{font-family:"Apple Symbols","Segoe UI Symbol","Noto Sans Symbols 2",system-ui,sans-serif;
+    font-size:22px;line-height:1;display:block}
+  html[data-theme="dark"] .theme-switch .knob{transform:translateX(12px)}
+  .dirsel button{height:44px;font-size:14px;padding:0 14px}
+  .fchip{height:44px;font-size:14px;padding:0 14px}
+  .fsearch{height:44px;font-size:14px}
+  #btnMore{height:44px}
+  .mini-btn{height:44px;font-size:14px;padding:0 14px;min-width:44px}
+  .jtable td:nth-child(8) .mini-btn{height:44px;font-size:14px;padding:0 14px}
+  .dc-btns .mini-btn{height:44px;font-size:14px}
+  .mo-ft .mini-btn{height:44px;font-size:14px}
+  .mo-x{width:44px;height:44px;font-size:20px}
+  .tabs button{height:44px;font-size:14px}
+  .sb-nav a{min-height:44px}
+  .sb-foot a,.sb-foot button{min-height:44px}
+  .alt-c{min-height:44px;padding:0 12px}
+  .dh-name{min-height:44px}
+  /* 移动端可读性：正文与辅助标签统一 ≥14px（D2 实测要求） */
+  .jtable .job-c{font-size:14px;margin-top:3px}
+  .jtable td{font-size:14px}
+  .jtable .tag,.jtable .pchip{font-size:14px;padding:3px 8px;line-height:1.4}
+  .jtable td:nth-child(4) .tag{margin:0}
+  .fchip .n{font-size:14px}
+  /* 移动端小字统一 ≥14px（D2 实测）：筛选标签、分组说明、跳转链接 */
+  .trow .lbl{width:auto;min-width:28px;font-size:14px}
+  .sec-h .desc,.sec-h .right{font-size:14px}
+  .skip-link{font-size:14px}
+  .orow .c{font-size:14px}
+  .kv{font-size:14px}
+  .jd-snap,.jd-box{font-size:14px}
+  .blk h5{font-size:13px}
+  .dim-row .l{width:88px;font-size:14px}
+  .dim-row .v{font-size:14px}
+  .dim-lg{font-size:12px}
+  .kws .kw{font-size:14px;padding:3px 9px}
+  .tag,.pchip{font-size:14px}
+}
+
+@media (max-width:680px){
+  .mo{padding:0;align-items:flex-end}
+  .mo-panel{
+    max-width:none;width:100%;max-height:92vh;height:92vh;
+    border-radius:var(--r-xl) var(--r-xl) 0 0;border-bottom:0;
+    animation:sheetIn .24s var(--ease);
+  }
+  @keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
+  .mo-panel::before{
+    content:"";display:block;width:38px;height:4px;border-radius:2px;
+    background:var(--line-2);margin:7px auto 2px;flex-shrink:0;
+  }
+  .mo-hd{padding:8px 14px 10px}
+  .mo-bd{padding:12px 14px 16px}
+  .mo-ft{padding:10px 14px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .mo-x{width:44px;height:44px;font-size:20px}
+  .tabs button{height:44px;font-size:13.5px}
+  .mo-ft .mini-btn{height:44px;font-size:14px}
+}
+/* ===== 投递材料（合并自投递台）===== */
+.mat-cell{display:flex;gap:4px;flex-wrap:wrap}
+.mat-cell .mini-btn{height:24px;padding:0 8px;font-size:10.5px;line-height:22px}
+.mat-cell .go{background:var(--primary-solid,#111);color:#fff;border-color:transparent;text-decoration:none;display:inline-flex;align-items:center}
+.mat-none{font-size:10.5px;color:var(--dim);padding:0 4px;line-height:24px}
+.mat-modal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.mat-modal.on{display:flex}
+.mat-sheet{background:#fff;width:100%;max-width:760px;max-height:88vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -4px 24px rgba(0,0,0,.18)}
+.mat-hd{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.mat-hd h3{margin:0;font-size:14px;font-weight:650}
+.mat-x{border:0;background:#f3f4f6;width:28px;height:28px;border-radius:50%;font-size:15px;cursor:pointer;line-height:1}
+.mat-bd{overflow-y:auto;padding:16px 18px;flex:1;font-size:13px;line-height:1.65;color:#374151}
+.mat-bd h1{font-size:16px;margin:0 0 10px;color:#111}
+.mat-bd h2{font-size:14px;margin:15px 0 6px;color:#111;border-left:3px solid #111;padding-left:8px}
+.mat-bd h3{font-size:13px;margin:11px 0 4px}
+.mat-bd p{margin:5px 0}
+.mat-bd ul{margin:5px 0;padding-left:18px}
+.mat-bd li{margin:2px 0}
+.mat-bd table{width:100%;border-collapse:collapse;margin:7px 0;font-size:12px}
+.mat-bd th{background:#f3f4f6;padding:5px;text-align:left;font-weight:600}
+.mat-bd td{padding:5px;border-top:1px solid #f0f0f0}
+.mat-bd code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:11.5px}
+.mat-bd del{color:#9ca3af}
+.mat-ft{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex:0 0 auto}
+.mat-ft button{flex:1;padding:10px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:600;cursor:pointer}
+.mat-ft button.pri{background:#111;color:#fff;border-color:#111}
+/* ============ 投递追踪与转化漏斗（v0.3） ============ */
+.fn{display:grid;grid-template-columns:110px 1fr 78px 72px;gap:9px;align-items:center;padding:7px 0;font-size:11.5px}
+.fn+.fn{border-top:1px dashed var(--line)}
+.fn .n{color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
+.fn .bar{height:9px;border-radius:5px;background:var(--ring-track);overflow:hidden}
+.fn .bar i{display:block;height:100%;border-radius:5px;transition:width .6s var(--ease);min-width:0}
+.fn .c{text-align:right;font-weight:800;font-size:13.5px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fn .r{text-align:right;font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums}
+.fn.hd{padding:0 0 5px;font-size:9.5px;color:var(--dim);font-weight:700;letter-spacing:.06em;border:0}
+.trk-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.trk-bar .sp{flex:1;min-width:8px}
+.trk-bar select{height:26px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--card);
+  color:var(--ink-2);font-size:11px;font-family:inherit;padding:0 6px;max-width:230px}
+.trk-table{overflow-x:auto}
+.trk-table .jtable{min-width:720px}
+.trk-table .jtable td select{height:22px;border-radius:var(--r-xs);border:1px solid var(--line-2);
+  background:var(--card);color:var(--ink-2);font-size:10.5px;font-family:inherit;padding:0 4px;max-width:96px}
+.trk-table .jtable td input[type=date]{height:22px;border-radius:var(--r-xs);border:1px solid var(--line-2);
+  background:var(--card);color:var(--ink-2);font-size:10.5px;font-family:inherit;padding:0 4px;width:112px}
+.trk-over{color:var(--red-ink);font-weight:700}
+.note-lite{font-size:10px;color:var(--dim);line-height:1.65;padding:9px 13px;border-top:1px solid var(--line);background:var(--card-2)}
+@media(max-width:680px){
+  .fn{grid-template-columns:82px 1fr 52px 54px;gap:6px;font-size:10.5px}
+  .fn .n{font-size:10px}
+  .fn .c{font-size:12px}
+}
+
+@media(max-width:680px){
+  .mat-sheet{max-height:92vh;border-radius:14px 14px 0 0}
+  .mat-bd{padding:14px}
+  .mat-cell .mini-btn{height:26px;line-height:24px;font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#mainContent">跳到主内容</a>
+
+<noscript>
+  <div style="position:fixed;inset:0;z-index:9999;background:#F1F6FE;color:#0F1F38;
+    display:flex;align-items:center;justify-content:center;padding:24px;font-family:-apple-system,'PingFang SC',sans-serif">
+    <div style="max-width:460px;text-align:center;line-height:1.8">
+      <div style="font-size:20px;font-weight:700;margin-bottom:10px">需要启用 JavaScript</div>
+      <div style="font-size:14px;color:#41546E">
+        本页是本地求职决策台，岗位数据在 <code style="background:#EAF2FE;padding:1px 5px;border-radius:4px">data/jobs.js</code> 中，
+        需由浏览器脚本渲染成列表与决策卡。请在浏览器设置中允许本页运行 JavaScript 后刷新。
+      </div>
+      <div style="font-size:12px;color:#5C6F85;margin-top:14px">
+        数据快照时间：<b id="nsTime">2026-12-08 02:05</b>（以 data/jobs.js 内 META.updatedAt 为准）
+      </div>
+      <div style="font-size:12px;color:#5C6F85;margin-top:6px">
+        如需直接查看原始数据，可打开 <code style="background:#EAF2FE;padding:1px 5px;border-radius:4px">data/jobs.js</code>。
+      </div>
+    </div>
+  </div>
+</noscript>
+
+<div class="sb-mask" id="sbMask" aria-hidden="true"></div>
+
+<aside class="sidebar" id="sidebar" aria-label="主导航侧栏">
+  <div class="sb-brand">
+    <div class="sb-mark" aria-hidden="true"></div>
+    <div>
+      <h1>AI 自动化求职工作台</h1>
+      <div class="sub">JOB SEARCH OS</div>
+    </div>
+  </div>
+  <nav class="sb-nav" id="nav" aria-label="视图导航">
+    <a href="#/overview" data-page="overview" class="on" aria-current="page"><span class="ico" aria-hidden="true">◈</span>总览</a>
+    <a href="#/deck" data-page="deck"><span class="ico" aria-hidden="true">◈</span>决策台</a>
+    <a href="#/jobs" data-page="jobs"><span class="ico" aria-hidden="true">☰</span>岗位中心<span class="bdg" id="navJobs">0</span></a>
+    <a href="#/apply" data-page="apply"><span class="ico" aria-hidden="true">⇄</span>投递中心</a>
+    <a href="#/track" data-page="track"><span class="ico" aria-hidden="true">◎</span>投递追踪<span class="bdg" id="navTrack">0</span></a>
+    <a href="#/resume" data-page="resume"><span class="ico" aria-hidden="true">▤</span>简历管理</a>
+    <a href="#/auto" data-page="auto"><span class="ico" aria-hidden="true">⚙</span>自动化管理</a>
+  </nav>
+  <div class="sb-foot">
+    <div class="r"><b>数据更新</b><span id="sbTime">—</span></div>
+    <div class="r"><b>版本</b><span id="sbVer">—</span></div>
+    <div class="r" style="margin-top:6px"><span>仅存本机，不上传</span></div>
+  </div>
+</aside>
+
+<main class="main" id="mainContent" role="main">
+  <div class="topbar">
+    <button class="menu-btn" id="menuBtn" aria-label="打开导航菜单" aria-expanded="false">☰</button>
+    <h2 id="pageTitle">总览</h2>
+    <span class="crumb" id="pageCrumb"></span>
+    <div class="top-right">
+      <div class="dirsel" id="dirSel" role="group" aria-label="方向筛选"></div>
+      <button class="btn-ghost" id="btnRefresh" aria-label="刷新数据">刷新</button>
+      <button class="theme-switch" id="themeSwitch" aria-label="切换深浅主题，双击跟随时间" title="点击切换，双击跟随时间"><span class="knob" aria-hidden="true"><span id="themeIco">☀</span></span></button>
+    </div>
+  </div>
+
+  <section class="page on" id="page-overview">
+    <div class="kpis" id="kpis"></div>
+    <div class="split">
+      <div class="box">
+        <div class="box-h"><b>求职阶段分布</b><span class="r" id="stageNote"></span></div>
+        <div class="box-b" id="stageBox"></div>
+      </div>
+      <div class="box">
+        <div class="box-h"><b>今日待办</b><span class="r" id="todoCount"></span></div>
+        <div class="box-b" id="todoBox"></div>
+      </div>
+    </div>
+    <div class="box" style="margin-bottom:12px">
+      <div class="box-h"><b>数据可信度 · 这些数字怎么来的</b><span class="r" id="trustNote">—</span></div>
+      <div class="box-b" id="trustBox"></div>
+    </div>
+    <div class="box" style="margin-bottom:12px">
+      <div class="box-h"><b>重点机会</b><span class="r">最多 5 条 · 点击查看详情</span></div>
+      <div id="focusList"></div>
+    </div>
+    <div class="hint" id="ovHint"></div>
+  </section>
+
+  <section class="page" id="page-jobs">
+    <div class="toolbar">
+      <div class="trow">
+        <input class="fsearch" id="fSearch" type="search" placeholder="搜岗位 / 公司 / 关键词" aria-label="搜索岗位、公司或关键词">
+        <div id="fPlat" style="display:flex;gap:5px;flex-wrap:wrap;flex:1"></div>
+        <button class="btn-ghost" id="btnMore" style="margin-left:auto">更多筛选</button>
+      </div>
+      <div class="trow" id="moreRow" style="display:none">
+        <span class="lbl">企业</span>
+        <div id="fKind" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+      </div>
+      <div class="trow" id="moreRow2" style="display:none">
+        <span class="lbl">规模</span>
+        <div id="fScale" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+        <div style="width:1px;height:14px;background:var(--line);margin:0 3px"></div>
+        <span class="lbl" style="width:auto">渠道</span>
+        <div id="fChannel" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+      </div>
+      <div class="trow">
+        <span class="lbl">方向</span>
+        <div id="fRole" style="display:flex;gap:5px;flex-wrap:wrap;flex:1"></div>
+      </div>
+      <div class="trow">
+        <span class="lbl">分档</span>
+        <div id="fTier" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+        <div style="width:1px;height:14px;background:var(--line);margin:0 3px"></div>
+        <span class="lbl" style="width:auto">排序</span>
+        <div id="fSort" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+      </div>
+    </div>
+    <div class="sec-h">
+      <h3>岗位列表</h3>
+      <span class="desc" id="jobCount">—</span>
+      <span class="right" id="activeFilters"></span>
+    </div>
+    <div class="tbl-wrap">
+      <table class="jtable" aria-label="岗位列表">
+        <thead><tr>
+          <th scope="col" style="width:26%">岗位 / 企业</th>
+          <th scope="col" style="width:12%">薪酬</th>
+          <th scope="col" style="width:9%">城市</th>
+          <th scope="col" style="width:15%">来源</th>
+          <th scope="col" style="width:9%">方向</th>
+          <th scope="col" style="width:7%;text-align:right">匹配</th>
+          <th scope="col" style="width:9%">状态</th>
+          <th scope="col" style="width:19%">操作</th>
+        </tr></thead>
+        <tbody id="jobTbody"></tbody>
+      </table>
+    </div>
+    <div id="jobEmpty" style="display:none"></div>
+  </section>
+
+  <section class="page" id="page-apply">
+    <div class="hint warn" id="applyHint"></div>
+    <div class="ap-grid">
+      <div>
+        <div class="sec-h">
+          <h3>投递队列</h3>
+          <span class="desc">计划态 · 需人工批准</span>
+          <span class="right" id="qSummary"></span>
+        </div>
+        <div class="tbl-wrap">
+          <table class="jtable" aria-label="投递队列">
+            <thead><tr>
+              <th scope="col" style="width:8%">计划</th>
+              <th scope="col" style="width:26%">岗位 / 企业</th>
+              <th scope="col" style="width:11%">渠道</th>
+              <th scope="col" style="width:11%">状态</th>
+              <th scope="col" style="width:22%">材料</th>
+              <th scope="col" style="width:22%">操作</th>
+            </tr></thead>
+            <tbody id="queueTbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-h"><b>沟通记录</b><span class="r" id="chatWith">未选择</span></div>
+        <div class="chat" id="chatBody"></div>
+        <div style="padding:10px 12px;border-top:1px solid var(--line);font-size:10px;color:var(--dim);line-height:1.55" id="chatNote"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-track">
+    <div class="trk-bar">
+      <select id="trkPick" aria-label="选择要补录的岗位"></select>
+      <button class="btn-ghost" id="trkAdd">补录为已投</button>
+      <span class="sp"></span>
+      <button class="btn-ghost" id="trkExport">导出记录</button>
+      <button class="btn-ghost" id="trkImportBtn">导入记录</button>
+      <input type="file" id="trkImport" accept=".json,application/json" style="display:none">
+    </div>
+    <div class="split" style="grid-template-columns:1fr 1fr;margin-bottom:12px">
+      <div class="box">
+        <div class="box-h"><b>转化漏斗</b><span class="r" id="fnNote">—</span></div>
+        <div class="box-b" id="fnBox"></div>
+      </div>
+      <div class="box">
+        <div class="box-h"><b>关键比率</b><span class="r">口径见页脚</span></div>
+        <div class="box-b" id="rateBox"></div>
+      </div>
+    </div>
+    <div class="sec-h">
+      <h3>投递记录</h3>
+      <span class="desc">状态可直接改 · 跟进日到期会提醒</span>
+      <span class="right" id="trkSummary"></span>
+    </div>
+    <div class="tbl-wrap trk-table">
+      <table class="jtable" aria-label="投递记录">
+        <thead><tr>
+          <th scope="col" style="width:24%">岗位 / 企业</th>
+          <th scope="col" style="width:12%">渠道</th>
+          <th scope="col" style="width:12%">投递时间</th>
+          <th scope="col" style="width:12%">状态</th>
+          <th scope="col" style="width:14%">下次跟进</th>
+          <th scope="col" style="width:26%">操作</th>
+        </tr></thead>
+        <tbody id="trkTbody"></tbody>
+      </table>
+    </div>
+    <div class="note-lite" id="trkNote"></div>
+  </section>
+
+  <section class="page" id="page-resume">
+    <div class="split" style="grid-template-columns:360px 1fr">
+      <div class="box" id="resBox"></div>
+      <div class="box" id="pmBox"></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-auto">
+    <div class="hint">展示真实运行状态。未接入的平台显示「未接入」，不伪造成功记录。</div>
+    <div class="split" style="grid-template-columns:1fr 340px">
+      <div class="box">
+        <div class="box-h"><b>巡检任务</b><span class="r">按实际配置</span></div>
+        <div class="box-b" id="taskBox"></div>
+      </div>
+      <div class="box">
+        <div class="box-h"><b>平台接入</b><span class="r">真实状态</span></div>
+        <div class="box-b" id="srcBox"></div>
+      </div>
+    </div>
+  </section>
+  <section class="page" id="page-deck">
+    <div class="deck-hl" id="deckHl"></div>
+    <div class="sec-h"><h3>今日必做</h3><span class="desc" id="deckTag"></span></div>
+    <div class="deck-grid" id="deckCards"></div>
+    <div class="deck-alt" id="deckAlt"></div>
+    <div class="split" style="margin-top:14px">
+      <div class="box">
+        <div class="box-h"><b>按方向分布</b><span class="r" id="deckDistNote"></span></div>
+        <div class="box-b" id="deckDist"></div>
+      </div>
+      <div class="box">
+        <div class="box-h"><b>Top 匹配榜</b><span class="r">点击查看详情</span></div>
+        <div id="deckTop"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="mo" id="mo" role="presentation">
+  <div class="mo-mask" data-close aria-hidden="true"></div>
+  <div class="mo-panel" role="dialog" aria-modal="true" aria-labelledby="moTitle" aria-describedby="moMeta">
+    <div class="mo-hd" id="moHd"></div>
+    <div class="tabs" id="moTabs" role="tablist" aria-label="岗位详情分区"></div>
+    <div class="mo-bd" id="moBd"></div>
+    <div class="mo-ft" id="moFt"></div>
+  </div>
+</div>
+<div id="ariaLive" aria-live="polite" aria-atomic="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"></div>
+
+<script src="data/jobs.js"></script>
+<script src="data/materials.js"></script>
+<script>
+/* ===================== 常量 ===================== */
+const DIR = {
+  auto:     { name:"汽车 / 主机厂", cls:"d1", color:"var(--primary)" },
+  platform: { name:"平台 / 企业级", cls:"d2", color:"var(--cyan)" },
+  ai:       { name:"AI 产品",       cls:"d3", color:"var(--green)" },
+  biz:      { name:"商业化",        cls:"d4", color:"var(--amber)" }
+};
+const BD = { ind:["行业匹配",25], fn:["职能匹配",25], lvl:["层级匹配",20], dom:["业务域",15], skl:["技能",10], loc:["地点",5] };
+/* N10：六维分两类来源——证据分（ind/dom/skl，有原文可追溯）与规则分（fn/lvl/loc，代码计算无原文） */
+const DIM_KIND = {
+  ind:{ k:"evidence", ico:"📎", tip:"可查看原文证据" },
+  fn: { k:"rule",     ico:"ƒ",  tip:"按规则计算（如职能关键词命中）" },
+  lvl:{ k:"rule",     ico:"ƒ",  tip:"按规则计算（如年限差值）" },
+  dom:{ k:"evidence", ico:"📎", tip:"可查看原文证据" },
+  skl:{ k:"evidence", ico:"📎", tip:"可查看原文证据" },
+  loc:{ k:"rule",     ico:"ƒ",  tip:"按规则计算（如城市匹配、薪资区间）" }
+};
+/* N10：score_kind 三档徽标文案 */
+const SCORE_KIND_LABEL = {
+  definite:  { t:"确定分（含原文证据）", cls:"d3", tip:"证据分维度（行业/业务域/技能）可逐条追溯原文；职能/层级/地点为规则计算" },
+  computed:  { t:"计算分（规则推导）",   cls:"d2", tip:"六维中仅规则维度（职能/层级/地点）参与计算，无原文证据可引用" },
+  reference: { t:"参考分",               cls:"d4", tip:"缺少完整 JD 或逐条证据映射，仅作参考，不作为确定匹配度" }
+};
+function scoreKindMeta(j){
+  if (!j) return null;
+  if (scNum(j) === null) return { t:"未评分", cls:"d0", tip:"未取得完整 JD 快照，按规则不输出匹配分" };
+  return SCORE_KIND_LABEL[j.scoreKind] || SCORE_KIND_LABEL.reference;
+}
+const LV = { 3:["强匹配","d3"], 2:["部分匹配","d2"], 1:["弱相关","d1"], 0:["无相关","d0"] };
+/* 历史数据里 lv 存在 'high'/'mid' 等字符串，直接 LV[e.lv] 会 undefined 并让整个详情弹窗崩掉
+ * （2026-12-14 实测 25 个岗位因此点不开）。统一归一化，未知值降级为「无相关」而不是抛错。 */
+function lvMeta(v){
+  const k = v === "high" ? 3 : v === "mid" ? 2 : v === "low" ? 1 : Number(v);
+  return LV[k] || LV[0];
+}
+/* 按方案要求：85 分不等于必投，只表示需要重点审核 */
+const TIER = { 1:"重点审核", 2:"优先", 3:"观察", 0:"不建议" };
+const TIER_CLS = { 1:"d1", 2:"d2", 3:"d4", 0:"d0" };
+const QT = {
+  lead:    { label:"线索",   cls:"d0", desc:"来源为列表/聚合页，无法唯一定位岗位" },
+  pending: { label:"待核验", cls:"d4", desc:"有详情页，但缺完整 JD 或薪资" },
+  valid:   { label:"有效",   cls:"d2", desc:"详情页 + 完整 JD + 薪资齐备" },
+  scored:  { label:"已深度匹配", cls:"d3", desc:"证据逐条映射完成" },
+  excluded:{ label:"已排除",   cls:"d0", desc:"命中硬性排除方向，不进入匹配池" }
+};
+const ST = {
+  queued:   { label:"待审核", cls:"d4" },
+  approved: { label:"已批准", cls:"d2" },
+  sent:     { label:"已发送", cls:"d3" },
+  failed:   { label:"失败",   cls:"d0" },
+  skipped:  { label:"已取消", cls:"d0" }
+};
+const PAGE_META = {
+  overview:{ t:"总览", c:"决策与进展" },
+  deck:{ t:"决策台", c:"今天该投谁" },
+  jobs:{ t:"岗位中心", c:"发现与筛选" },
+  apply:{ t:"投递中心", c:"计划与沟通" },
+  track:{ t:"投递追踪", c:"从投递到 Offer 的转化" },
+  resume:{ t:"简历管理", c:"版本与平台" },
+  auto:{ t:"自动化管理", c:"任务与接入" }
+};
+
+/* ===================== 状态 ===================== */
+const LS = { applied:"jm-applied", prefs:"jm-prefs", queue:"jm-queue", apps:"jm-apps" };
+let applied = {}, prefs = { dirGroup:"all", roles:[], plats:[], kinds:[], scales:[], channels:[], tier:"all", sort:"score", q:"", showAgg:false };
+let queue = [];
+let apps = [];
+let curJob = null, curTab = "jd";
+/* 支持 ?dir=auto|platform|ai 直接指定方向，便于分享与截图 */
+(function(){
+  const d = new URLSearchParams(location.search).get("dir");
+  if (d && ["auto","platform","ai"].includes(d)) prefs.dirGroup = d;
+})();
+try{ applied = JSON.parse(localStorage.getItem(LS.applied) || "{}"); }catch(e){}
+try{
+  const p = JSON.parse(localStorage.getItem(LS.prefs) || "{}");
+  prefs = Object.assign(prefs, p);
+  /* roles 以 URL hash 为唯一权威，不继承 localStorage，避免分享链接被本地残留覆盖 */
+  prefs.roles = [];
+  if (!prefs.dirGroup) prefs.dirGroup = p.dirs && p.dirs.length===1 ? (p.dirs[0]==="auto"?"auto":p.dirs[0]==="ai"?"ai":"platform") : "all";
+}catch(e){}
+
+function savePrefs(){ localStorage.setItem(LS.prefs, JSON.stringify(prefs)); }
+function saveApplied(){ localStorage.setItem(LS.applied, JSON.stringify(applied)); }
+function saveQueue(){ localStorage.setItem(LS.queue, JSON.stringify(queue)); }
+function saveApps(){ localStorage.setItem(LS.apps, JSON.stringify(apps)); }
+
+/* ===================== 投递记录（转化闭环，v0.3） =====================
+ * 状态机：已投递 → 已查看 → 已回复 → 面试中 → Offer；旁支：未通过 / 无回应
+ * 只有人工在平台上真实发生的事才能改状态，程序不自动推进任何一条。
+ */
+const APP_ST = {
+  applied:  { l:"已投递", cls:"d2", w:1 },
+  read:     { l:"已查看", cls:"d4", w:2 },
+  replied:  { l:"已回复", cls:"d1", w:3 },
+  interview:{ l:"面试中", cls:"d1", w:4 },
+  offer:    { l:"已拿 Offer", cls:"d3", w:5 },
+  rejected: { l:"未通过", cls:"d0", w:0 },
+  closed:   { l:"无回应", cls:"d0", w:0 }
+};
+const APP_ORDER = ["applied","read","replied","interview","offer","rejected","closed"];
+const APP_END = { offer:1, rejected:1, closed:1 };
+/* 各阶段建议跟进间隔（天），仅作默认值，可手改 */
+const APP_GAP = { applied:3, read:3, replied:2, interview:2, offer:0, rejected:0, closed:0 };
+
+function addDays(iso, n){
+  const d = new Date(iso || Date.now());
+  d.setDate(d.getDate() + n);
+  return d.toISOString().slice(0,10);
+}
+function loadApps(){
+  try{ apps = JSON.parse(localStorage.getItem(LS.apps) || "[]"); }catch(e){ apps = []; }
+  if (!Array.isArray(apps)) apps = [];
+  migrateQueueToApps();
+}
+/* 迁移：旧版「记录已发」只写 queue，未进正式记录；这里补齐，避免历史丢失 */
+function migrateQueueToApps(){
+  let dirty = false;
+  queue.forEach(q => {
+    if (q.status === "sent" && q.sentAt && !apps.some(a => a.jobId === q.jobId)){
+      const j = jobById(q.jobId);
+      apps.push({
+        jobId:q.jobId, title:j?j.title:"", company:j?j.company:"",
+        channel:(j&&j.channel)||"", url:(j&&j.platforms&&j.platforms[0])?j.platforms[0].u:"",
+        appliedAt:q.sentAt, status:"applied", note:"",
+        nextFollowAt:addDays(q.sentAt, APP_GAP.applied),
+        events:[{ at:q.sentAt, st:"applied", note:"由旧版队列迁移" }]
+      });
+      applied[q.jobId] = "done";
+      dirty = true;
+    }
+  });
+  if (dirty){ saveApps(); saveApplied(); }
+}
+function appOf(id){ return apps.find(a => a.jobId === id); }
+function addApp(jobId, extra){
+  const j = jobById(jobId);
+  if (!j) return null;
+  let a = appOf(jobId);
+  if (a) return a;
+  const now = (extra && extra.appliedAt) ? new Date(extra.appliedAt).toISOString() : new Date().toISOString();
+  a = {
+    jobId:jobId, title:j.title, company:j.company, channel:j.channel || "",
+    url:(j.platforms && j.platforms[0]) ? j.platforms[0].u : "",
+    appliedAt:now, status:"applied", note:(extra && extra.note) || "",
+    nextFollowAt:addDays(now, APP_GAP.applied),
+    events:[{ at:now, st:"applied", note:(extra && extra.note) || "本人标记已投" }]
+  };
+  apps.push(a);
+  applied[jobId] = "done";
+  saveApps(); saveApplied();
+  return a;
+}
+function setAppStatus(id, st){
+  const a = appOf(id);
+  if (!a || !APP_ST[st]) return;
+  if (a.status === st) return;
+  a.status = st;
+  a.nextFollowAt = APP_GAP[st] ? addDays(new Date().toISOString(), APP_GAP[st]) : "";
+  a.events = a.events || [];
+  a.events.push({ at:new Date().toISOString(), st:st, note:"人工更新状态" });
+  saveApps();
+  renderTrack(); renderOverview();
+}
+function reached(st){
+  const w = APP_ST[st].w;
+  return apps.filter(a => (APP_ST[a.status] || APP_ST.applied).w >= w).length;
+}
+function pct(a, b){ return b > 0 ? Math.round(a / b * 1000) / 10 : null; }
+function pctTxt(v){ return v === null ? "—" : v + "%"; }
+/* 岗位库新鲜度：以 META.updatedAt（北京时间）为基准，如实计算停滞天数 */
+function staleDays(){
+  const t = META.updatedAt ? new Date(META.updatedAt.replace(" ", "T") + ":00+08:00") : null;
+  if (!t || isNaN(t.getTime())) return 0;
+  return Math.max(0, Math.floor((Date.now() - t.getTime()) / 86400000));
+}
+/* 逾期未跟进：跟进日已过且未进入终态 */
+function overdueApps(){
+  const today = new Date().toISOString().slice(0,10);
+  return apps.filter(a => !APP_END[a.status] && a.nextFollowAt && a.nextFollowAt < today);
+}
+
+/* ===================== 工具 ===================== */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function scoreColor(s){
+  if (s >= 85) return "var(--accent-ink)";
+  if (s >= 75) return "var(--primary-ink)";
+  if (s >= 65) return "var(--cyan-ink)";
+  return "var(--dim)";
+}
+function scNum(j){ return (j && typeof j.score === "number") ? j.score : null; }
+function scColor(j){ const v = scNum(j); return v === null ? "var(--dim)" : scoreColor(v); }
+function scText(j){ const v = scNum(j); return v === null ? "—" : v + "%"; }
+function scoreLabel(s){
+  if (s >= 85) return "重点审核";
+  if (s >= 75) return "优先考虑";
+  if (s >= 65) return "可以观察";
+  return "不建议";
+}
+const KIND_COLOR = {
+  "主机厂":["var(--primary-soft)","var(--primary)"],
+  "汽车软件":["var(--primary-soft)","var(--primary)"],
+  "智能制造":["var(--primary-soft)","var(--primary)"],
+  "软件 / AI":["var(--green-soft)","var(--green)"],
+  "互联网":["var(--amber-soft)","var(--amber)"],
+  "上市公司":["var(--cyan-soft)","var(--cyan)"],
+  "医疗科技":["var(--amber-soft)","var(--amber)"],
+  "其他":["var(--card-2)","var(--muted)"]
+};
+function logoHTML(j, size){
+  const [bg, fg] = KIND_COLOR[j.kind] || KIND_COLOR["其他"];
+  const mark = { auto:"车", platform:"台", ai:"AI", biz:"商" }[j.dir] || "·";
+  const fs = mark.length > 1 ? "9.5px" : "12px";
+  const dim = size === "sm" ? "width:28px;height:28px;border-radius:7px;" : "";
+  return `<div class="logo" style="background:${bg};color:${fg};font-size:${fs};${dim}">${mark}</div>`;
+}
+function dirMatch(j){
+  const d = prefs.dirGroup;
+  if (!d || d === "all") return true;
+  return j.dirGroup === d;
+}
+function fmtDate(iso){
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0")
+       + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+}
+function fmtHM(iso){
+  const d = new Date(iso);
+  return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+}
+function jobById(id){ return JOBS.find(j => j.id === id); }
+
+/* ===================== 职级方向分类（T5） ===================== */
+/* 从岗位标题判定角色类型，用于「方向」chips 独立筛选；不新增数据字段，纯前端派生 */
+const ROLE_RULES = [
+  { k:"pm",       n:"产品经理",   re:/产品经理|PM|产品策划/ },
+  { k:"director", n:"产品总监",   re:/总监|负责人|head|Head|VP|总经理|产品线|事业部/ },
+  { k:"expert",   n:"产品专家",   re:/专家|资深|高级产品/ },
+  { k:"ops",      n:"产品运营",   re:/运营/ },
+  { k:"solution", n:"解决方案",   re:/解决方案|售前|方案/ },
+  { k:"digital",  n:"数字化",     re:/数字化|数智化|信息化|中台/ },
+  { k:"project",  n:"项目",       re:/项目|交付|实施/ }
+];
+function roleOf(j){
+  const t = String(j.title || "");
+  for (const r of ROLE_RULES){ if (r.re.test(t)) return r.k; }
+  return "other";
+}
+function roleName(k){
+  const r = ROLE_RULES.find(x => x.k === k);
+  return r ? r.n : "其他";
+}
+function roleCounts(){
+  const dedup = JOBS.filter(j => j.stage !== "duplicate");
+  const m = new Map();
+  ROLE_RULES.forEach(r => m.set(r.k, 0));
+  m.set("other", 0);
+  dedup.forEach(j => { const k = roleOf(j); m.set(k, (m.get(k)||0)+1); });
+  return m;
+}
+/* URL hash 同步：方向多选写进 #/jobs?role=a,b，可分享可刷新保持
+   约定：hash 是方向筛选的唯一权威来源，避免 localStorage 残留与 URL 不一致 */
+function syncRoleHash(){
+  const target = "#/jobs" + (prefs.roles.length ? "?role=" + prefs.roles.join(",") : "");
+  if (location.hash !== target) history.replaceState(null, "", target);
+  /* 同步导航链接，保证从其他视图点回「岗位中心」时筛选不丢 */
+  const navA = document.querySelector('#nav a[data-page="jobs"]');
+  if (navA) navA.setAttribute("href", target);
+}
+function readRoleHash(){
+  const h = location.hash || "";
+  const qi = h.indexOf("?");
+  if (qi < 0) return null;
+  const sp = new URLSearchParams(h.slice(qi + 1));
+  const r = sp.get("role");
+  if (!r) return null;
+  const valid = r.split(",").filter(x => ROLE_RULES.some(y => y.k === x) || x === "other");
+  return valid.length ? valid : null;
+}
+
+/* ===================== 队列 ===================== */
+const DAILY_CAP = 8;
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function isWorkTime(d){
+  const h = d.getHours() + d.getMinutes()/60;
+  return (h >= 9.5 && h <= 11.5) || (h >= 14 && h <= 17);
+}
+function nextWorkStart(d){
+  const t = new Date(d);
+  const h = t.getHours() + t.getMinutes()/60;
+  if (h < 9.5){ t.setHours(9,30,0,0); return t; }
+  if (h > 11.5 && h < 14){ t.setHours(14,0,0,0); return t; }
+  if (h > 17){ t.setDate(t.getDate()+1); t.setHours(9,30,0,0); return t; }
+  return t;
+}
+/* 首次进入时生成计划；此后跨日不重建已存在的记录（方案 P0 要求） */
+function ensureQueue(){
+  try{ queue = JSON.parse(localStorage.getItem(LS.queue) || "[]"); }catch(e){ queue = []; }
+  if (!Array.isArray(queue)) queue = [];
+  if (queue.length) return;
+  const pool = JOBS.filter(j => j.tier === 1 || j.tier === 2).sort((a,b) => (scNum(b) ?? -1) - (scNum(a) ?? -1)).slice(0, DAILY_CAP);
+  let t = nextWorkStart(new Date());
+  queue = pool.map(j => {
+    t = new Date(t.getTime() + (180 + Math.random()*300) * 1000);
+    return { jobId:j.id, planAt:t.toISOString(), status:"queued", draft:null, sentAt:null, receipt:null };
+  });
+  saveQueue();
+}
+/* 拟稿与真实发送分离：draft 只是文本，不进入 messages */
+function draftFor(j){
+  if (j.dir === "ai") return "您好，我 10 年+产品经验，近两年主做 AI 落地：极氪 TQMP 的 AI 质量监测模块、AI 微专业平台的方案设计。我擅长把 AI 落进真实业务，方便聊聊这个岗位吗？";
+  if (j.dir === "auto") return "您好，我 10 年+产品经验，近 6 年在汽车行业，极氪 3 年高级产品专家。主导销交服与全球质量平台的规划建设。看到贵司岗位与我的经历契合，方便聊聊吗？";
+  return "您好，我 10 年+企业级平台产品经验，做过 CRM/DMS/ERP、营销中台与结算平台。看到岗位与我的平台建设经验匹配，方便沟通吗？";
+}
+
+/* ===================== 路由 ===================== */
+function currentPage(){
+  /* 必须剥离 hash 中的 query（如 #/jobs?role=director），否则刷新后路由回落 overview */
+  let h = (location.hash || "#/overview").replace("#/","");
+  const qi = h.indexOf("?");
+  if (qi >= 0) h = h.slice(0, qi);
+  return PAGE_META[h] ? h : "overview";
+}
+function go(page){
+  location.hash = "#/" + page;
+}
+function renderRoute(){
+  const p = currentPage();
+  document.querySelectorAll(".page").forEach(el => el.classList.toggle("on", el.id === "page-" + p));
+  document.querySelectorAll("#nav a").forEach(a => {
+    const on = a.dataset.page === p;
+    a.classList.toggle("on", on);
+    if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  document.getElementById("pageTitle").textContent = PAGE_META[p].t;
+  document.getElementById("pageCrumb").textContent = PAGE_META[p].c;
+  if (p === "overview") renderOverview();
+  if (p === "deck") renderDeck();
+  if (p === "jobs"){
+    /* hash 为方向筛选唯一权威：有 role 参数则采用，无则清空（不沿用 localStorage 残留） */
+    const rh = readRoleHash();
+    prefs.roles = rh || [];
+    renderJobs();
+  }
+  if (p === "apply") renderApply();
+  if (p === "track") renderTrack();
+  if (p === "resume") renderResume();
+  if (p === "auto") renderAuto();
+  setSidebar(false);
+  window.scrollTo({ top:0 });
+}
+
+/* ===================== 方向选择器 ===================== */
+function renderDirSel(){
+  const list = [{ k:"all", name:"全部方向" }].concat(META.directions.map(d => ({ k:d.key, name:d.name })));
+  document.getElementById("dirSel").innerHTML = list.map(d =>
+    `<button data-dir="${d.k}" class="${prefs.dirGroup===d.k?"on":""}">${esc(d.name)}</button>`).join("");
+  document.querySelectorAll("[data-dir]").forEach(b => b.onclick = () => {
+    prefs.dirGroup = b.dataset.dir; savePrefs(); renderDirSel(); renderRoute();
+  });
+}
+
+/* ===================== 总览 ===================== */
+function qInDir(q){
+  const j = jobById(q.jobId);
+  return j ? dirMatch(j) : false;
+}
+function statCounts(){
+  // 统计口径与列表一致：重复发布已合并，不计入有效岗位
+  const pool = JOBS.filter(j => j.stage !== "duplicate").filter(dirMatch);
+  return {
+    total: pool.length,
+    review: pool.filter(j => j.tier === 1).length,
+    pending: queue.filter(q => q.status === "queued" && qInDir(q)).length,
+    approved: queue.filter(q => q.status === "approved" && qInDir(q)).length,
+    sent: queue.filter(q => q.status === "sent" && qInDir(q)).length,
+    applied: apps.filter(a => { const j = jobById(a.jobId); return j ? dirMatch(j) : false; }).length,
+    replied: apps.filter(a => (APP_ST[a.status]||{}).w >= 3).length,
+    interview: apps.filter(a => (APP_ST[a.status]||{}).w >= 4).length,
+    offer: apps.filter(a => a.status === "offer").length
+  };
+}
+function renderOverview(){
+  const s = statCounts();
+  const actN = JOBS.filter(j => j.stage === "actionable" && investable(j)).filter(dirMatch).length;
+  const kpis = [
+    { l:"有效岗位", v:s.total, f:"当前筛选方向内", c:"k1", go:"jobs" },
+    { l:"可投岗位", v:actN, f:"已有简历/话术可直接投", c:"k2", go:"apply" },
+    { l:"已投递", v:s.applied, f:"真实记录 · 计入漏斗", c:"k3", go:"track" },
+    { l:"已回复", v:s.replied, f:"含已约面试", c:"k5", go:"track" },
+    { l:"面试中", v:s.interview, f:"人工确认后计入", c:"k5", go:"track" },
+    { l:"Offer", v:s.offer, f:"最终结果", c:"k4", go:"track" }
+  ];
+  document.getElementById("kpis").innerHTML = kpis.map(k => `
+    <div class="kpi ${k.c}" data-goto="${k.go}">
+      <div class="l">${k.l}</div><div class="v">${k.v}</div><div class="f">${k.f}</div>
+    </div>`).join("");
+  document.querySelectorAll("[data-goto]").forEach(el => el.onclick = () => go(el.dataset.goto));
+
+  /* 转化漏斗：全部为 0 时如实显示 0，不画假数据 */
+  const P = s.applied, R1 = reached("read"), R2 = reached("replied"), R3 = reached("interview"), R4 = reached("offer");
+  const fnRows = [
+    { n:"可投岗位", c:actN, col:"var(--primary-solid)", r:"起点" },
+    { n:"已投递",   c:P,    col:"var(--cyan)",  r:pctTxt(pct(P, actN)) },
+    { n:"已查看",   c:R1,   col:"var(--amber)", r:pctTxt(pct(R1, P)) },
+    { n:"已回复",   c:R2,   col:"var(--accent)",r:pctTxt(pct(R2, P)) },
+    { n:"面试中",   c:R3,   col:"var(--green)", r:pctTxt(pct(R3, P)) },
+    { n:"已拿 Offer", c:R4, col:"var(--green-ink)", r:pctTxt(pct(R4, P)) }
+  ];
+  const maxN = Math.max(actN, 1);
+  document.getElementById("stageNote").textContent = `已投 ${P} / 可投 ${actN}`;
+  document.getElementById("stageBox").innerHTML =
+    `<div class="fn hd"><span class="n">环节</span><span class="bar"></span><span class="c">数量</span><span class="r">转化率</span></div>` +
+    fnRows.map(x => `<div class="fn"><span class="n">${x.n}</span>
+      <div class="bar"><i style="width:${Math.min(100, x.c/maxN*100)}%;background:${x.col}"></i></div>
+      <span class="c">${x.c}</span><span class="r">${x.r}</span></div>`).join("");
+  document.querySelectorAll("#stageBox [data-fn]").forEach(el => el.onclick = () => go("track"));
+
+  /* 待办：只列真实存在的（原「长城 49515」硬编码已过期，替换为数据派生项） */
+  const todos = [];
+  const od = overdueApps();
+  if (od.length) todos.push({ d:"var(--red)", m:`<b>${od.length}</b> 条投递已过跟进日，今天该催进度`, t:"投递追踪" });
+  if (s.applied && !overdueApps().length) todos.push({ d:"var(--green)", m:`<b>${s.applied}</b> 条投递跟进正常，无逾期`, t:"投递追踪" });
+  if (s.pending) todos.push({ d:"var(--amber)", m:`<b>${s.pending}</b> 条投递计划待你批准`, t:"投递中心" });
+  if (s.review) todos.push({ d:"var(--primary)", m:`<b>${s.review}</b> 个岗位匹配 ≥85%，建议逐个核对`, t:"岗位中心" });
+  const staleD = staleDays();
+  if (staleD >= 2) todos.push({ d:"var(--red)", m:`岗位库已 <b>${staleD} 天</b>未更新，抓取任务可能没在跑`, t:"自动化管理" });
+  const noJdCnt = JOBS.filter(j => j.stage !== "duplicate" && !(j.jdComplete && j.jdText)).length;
+  if (noJdCnt) todos.push({ d:"var(--amber)", m:`<b>${noJdCnt}</b> 个岗位缺 JD 快照，无法出分`, t:"岗位中心" });
+  /* 「匹配归因未人工评估」属于内部数据欠账，不作为用户待办，避免刷屏 */
+  const noReasonCnt = 0;
+  document.getElementById("todoCount").textContent = todos.length + " 项";
+  document.getElementById("todoBox").innerHTML = todos.length ? todos.map(t => `
+    <div class="todo"><span class="dot" style="background:${t.d}"></span>
+      <span class="m">${t.m}</span><span class="tm">${t.t}</span></div>`).join("")
+    : `<div class="todo"><span class="dot" style="background:var(--green)"></span><span class="m">没有待办</span></div>`;
+
+  /* 重点机会：最多 5 条 */
+  const focus = JOBS.filter(j => j.stage !== "duplicate").filter(dirMatch)
+    .filter(j => j.tier === 1 || j.tier === 2)
+    .sort((a,b) => (scNum(b) ?? -1) - (scNum(a) ?? -1)).slice(0,5);
+  document.getElementById("focusList").innerHTML = focus.map(j => `
+    <div class="orow" data-modal="${j.id}">
+      ${logoHTML(j,"sm")}
+      <div><div class="t">${esc(j.title)}</div><div class="c">${esc(j.company)} · ${esc(j.kind||"")}</div></div>
+      <div class="pay">${esc(j.salary)}</div>
+      <div class="act"><span class="tag ${(QT[j.qualityTier]||QT.pending).cls}">${(QT[j.qualityTier]||QT.pending).label}</span></div>
+      <div class="sc" style="color:${scColor(j)}">${scText(j)}</div>
+    </div>`).join("");
+  document.querySelectorAll("[data-modal]").forEach(el => el.onclick = () => openModal(el.dataset.modal));
+
+  /* 数据可信度：把「哪些数是真的、哪些只是参考」摊开，避免用户不知道数字真假 */
+  const allN = JOBS.length;
+  const nonDup = JOBS.filter(j => j.stage !== "duplicate");
+  const withOrig = nonDup.filter(investable).length;
+  const aggOnly = nonDup.length - withOrig;
+  const jdOk = nonDup.filter(j => j.jdComplete && j.jdText).length;
+  const dupN = allN - nonDup.length;
+  const trust = [
+    { l:"抓取入库", c:allN, d:"含重复发布", col:"var(--primary-solid)" },
+    { l:"能打开原招聘页", c:withOrig, d:"点开即可投递", col:"var(--green)" },
+    { l:"仅转载页（已隐藏）", c:aggOnly, d:"聚合站转载，无法投递", col:"var(--amber)" },
+    { l:"JD 原文已核验", c:jdOk, d:"有正文快照才能打分", col:"var(--cyan)" },
+    { l:"重复发布已合并", c:dupN, d:"同一岗位多渠道发布", col:"var(--dim)" }
+  ];
+  const maxT = Math.max(...trust.map(x => x.c), 1);
+  document.getElementById("trustNote").textContent = "最后抓取 " + (META.updatedAt || "—");
+  document.getElementById("trustBox").innerHTML =
+    `<div class="fn hd"><span class="n">口径</span><span class="bar"></span><span class="c">数量</span><span class="r">说明</span></div>` +
+    trust.map(x => `<div class="fn"><span class="n">${x.l}</span>
+      <div class="bar"><i style="width:${Math.min(100, x.c/maxT*100)}%;background:${x.col}"></i></div>
+      <span class="c">${x.c}</span><span class="r" style="font-size:9px">${x.d}</span></div>`).join("");
+
+  document.getElementById("ovHint").innerHTML =
+    `<span>岗位库最后更新 <b>${esc(META.updatedAt)}</b>（${staleDays()} 天前），覆盖 ${JOBS.filter(j=>j.stage!=="duplicate").length} 个岗位` +
+    (JOBS.length > JOBS.filter(j=>j.stage!=="duplicate").length
+      ? `（已合并 ${JOBS.length - JOBS.filter(j=>j.stage!=="duplicate").length} 条重复发布）` : "") + `。` +
+    `BOSS 直聘、51job、智联、脉脉需登录态，未纳入抓取。投递与进度全部由你自己在平台完成，回工作台改状态即可闭环。</span>`;
+}
+
+/* ===================== 决策台（#deck，第六视图） ===================== */
+/* 候选池：非重复/已排除/线索、质量档非 pending/lead/excluded、有 JD 快照、有分数；tier1 优先再按分降序 */
+function isPH(t){ return !t || /待人工|尚未人工|待补充|待评估|待定/.test(String(t)); }
+function deckScore(j){
+  if (!j.jdComplete || !j.jdText || scNum(j) === null) return { txt:"待核验", kind:"nojd" };
+  const ref = j.scoreKind === "reference" ? " 参" : "";
+  return { txt: j.score + "%" + ref, kind: ref ? "ref" : "v" };
+}
+function reasonFor(j){
+  if (!isPH(j.fitNote)) return j.fitNote;
+  return "未做人工匹配评估：分数由规则计算（行业/职能/层级/业务域/技能/地点），命中关键词见详情页；投递前请自行判断契合度。";
+}
+function gapFor(j){
+  if (!isPH(j.gaps)) return j.gaps;
+  const miss = [];
+  if (!j.salary) miss.push("薪资未公开");
+  if (!j.platforms || !j.platforms.length) miss.push("无原页链接，投递入口待补");
+  if (!miss.length) return "未做人工评估；已从页面读到薪资与投递入口，短板需你自行判断。";
+  return "未做人工评估；目前缺" + miss.join("、") + "，建议补上再投。";
+}
+function deckPool(){
+  return JOBS.filter(j => j.stage !== "duplicate" && j.stage !== "excluded" && j.stage !== "lead"
+    && j.qualityTier !== "excluded" && j.qualityTier !== "lead" && j.qualityTier !== "pending"
+    && j.jdComplete && j.jdText && scNum(j) != null && investable(j))
+    .sort((a,b) => {
+      const ta = a.tier === 1 ? 0 : 1, tb = b.tier === 1 ? 0 : 1;
+      if (ta !== tb) return ta - tb;
+      return (scNum(b) || 0) - (scNum(a) || 0);
+    });
+}
+function renderDeck(){
+  const pool = deckPool();
+  const sug = pool.filter(j => applied[j.id] !== "done");
+  const list = sug.slice(0, 3);
+  const alt = sug.slice(3, 6);
+
+  document.getElementById("deckTag").textContent = "候选池 " + pool.length + " 个 · 已排除重复/线索/待核验";
+
+  /* 今日必做：一句话结论 */
+  const hl = document.getElementById("deckHl");
+  if (list.length){
+    hl.className = "deck-hl";
+    hl.innerHTML = "<span class='lbl'>今天建议投 " + list.length + " 个：</span><span class='names'>" +
+      list.map(j => `<button class='dh-name' data-modal="${j.id}">${esc(j.title)}<i>${scNum(j)}</i></button>`).join("<span class='sep'>·</span>") + "</span>";
+  } else {
+    hl.className = "deck-hl empty";
+    hl.textContent = "今日暂无新增建议：候选岗位均已处理，或全部不满足出分条件（缺 JD / 待核验）。";
+  }
+
+  /* 决策卡 */
+  document.getElementById("deckCards").innerHTML = list.length ? list.map(j => {
+    const sv = deckScore(j);
+    const done = applied[j.id] === "done";
+    const q = QT[j.qualityTier] || QT.pending;
+    const scCol = sv.kind === "nojd" ? "var(--amber-ink)" : (sv.kind === "ref" ? "var(--muted)" : "var(--primary-ink)");
+    return `<div class="deck-card ${done?"marked":""}" data-modal="${j.id}">
+      <div class="dc-top"><span class="tag ${q.cls}">${q.label}</span><span style="font-size:13px;font-weight:800;color:${scCol}">${esc(sv.txt)}</span></div>
+      <div class="dc-title">${esc(j.title)}</div>
+      <div class="dc-co">${esc(j.company)} · ${esc(j.city)} · ${esc(j.salary||"薪资未公开")}</div>
+      <div class="dc-why"><b>为什么是它：</b>${esc(reasonFor(j))}</div>
+      <div class="dc-gap"><b>短板：</b>${esc(gapFor(j))}</div>
+      <div class="dc-btns">
+        <button class="mini-btn" data-modal="${j.id}">看详情</button>
+        <button class="mini-btn ${done?"on":""}" data-mark="${j.id}">${done?"已投 ✓":"我已投"}</button>
+      </div></div>`;
+  }).join("") : `<div class="empty" style="grid-column:1/-1">
+      <div class="ico" aria-hidden="true">◇</div>
+      <div class="t">暂无符合条件的建议岗位</div>
+      <div class="s">候选池需同时满足：非重复/非线索/非待核验、有 JD 快照、已出分。<br>可到「岗位中心」补齐 JD 或调整方向后再看。</div>
+    </div>`;
+
+  /* 备选 */
+  const altBox = document.getElementById("deckAlt");
+  altBox.innerHTML = alt.length ? "<b>备选：</b>" + alt.map(j =>
+    `<button class="alt-c" data-modal="${j.id}">${esc(j.title)}<i>${scNum(j)}</i></button>`).join("") : "";
+
+  /* 按方向分布（去重池） */
+  const dedup = JOBS.filter(j => j.stage !== "duplicate");
+  const dirs = ["auto","platform","ai","biz"];
+  const counts = dirs.map(d => ({ d, n: dedup.filter(j => j.dir === d).length }));
+  const max = Math.max(...counts.map(x => x.n), 1);
+  document.getElementById("deckDistNote").textContent = "去重后 " + dedup.length + " 条";
+  document.getElementById("deckDist").innerHTML = counts.map(x => {
+    const meta = DIR[x.d] || { name:x.d, color:"var(--muted)" };
+    return `<div class="stage"><span class="n">${meta.name}</span>
+      <div class="bar"><i style="width:${x.n/max*100}%;background:${meta.color}"></i></div>
+      <span class="c">${x.n}</span></div>`;
+  }).join("");
+
+  /* Top 匹配榜 */
+  const top = dedup.filter(j => scNum(j) != null && j.qualityTier !== "excluded" && j.qualityTier !== "lead")
+    .sort((a,b) => (scNum(b)||0) - (scNum(a)||0)).slice(0, 8);
+  document.getElementById("deckTop").innerHTML = top.map(j => {
+    const q = QT[j.qualityTier] || QT.pending;
+    const sk = scoreKindMeta(j);
+    return `<div class="orow" data-modal="${j.id}" tabindex="0" role="button"
+        aria-label="${esc(j.title)} · ${esc(j.company)} · 匹配 ${scNum(j)===null?"未评分":j.score+"%"}，回车查看详情">
+      ${logoHTML(j,"sm")}
+      <div><div class="t">${esc(j.title)}<span class="dtag tag ${q.cls}">${q.label}</span></div><div class="c">${esc(j.company)} · ${esc(j.salary||"薪资未公开")}</div></div>
+      <div class="sc" style="color:${scColor(j)}">${scText(j)}</div>
+      ${sk && j.scoreKind ? `<span class="sk-badge ${sk.cls}" title="${esc(sk.tip)}" aria-label="${esc(sk.t)}">${esc(sk.t.split("（")[0])}</span>` : "<span></span>"}
+    </div>`;
+  }).join("");
+
+  /* 事件绑定 */
+  document.querySelectorAll("#page-deck [data-modal]").forEach(el => el.onclick = () => openModal(el.dataset.modal));
+  document.querySelectorAll("#page-deck [data-mark]").forEach(b => b.onclick = (e) => { e.stopPropagation(); toggleApply(b.dataset.mark); renderDeck(); });
+}
+
+/* ===================== 岗位中心 ===================== */
+function uniqCount(list, key){
+  const m = new Map();
+  list.forEach(j => {
+    const v = j[key];
+    if (v) m.set(v, (m.get(v)||0)+1);
+  });
+  return [...m.entries()].sort((a,b) => b[1]-a[1]);
+}
+function allPlatforms(){
+  const core = ["BOSS直聘","猎聘","前程无忧51job","智联招聘","脉脉"];
+  const m = new Map();
+  core.forEach(p => m.set(p, 0));
+  JOBS.forEach(j => j.platforms.forEach(p => m.set(p.n, (m.get(p.n)||0)+1)));
+  return [...m.entries()].sort((a,b) => b[1]-a[1]);
+}
+function chipGroup(el, items, prefKey, allLabel){
+  document.getElementById(el).innerHTML =
+    `<button class="fchip ${prefs[prefKey].length?"":"on"}" data-g="${prefKey}" data-v="__all">${allLabel}</button>` +
+    items.map(([v,c]) => `<button class="fchip ${prefs[prefKey].includes(v)?"on":""} ${c===0?"zero":""}"
+      data-g="${prefKey}" data-v="${esc(v)}">${esc(v)}<span class="n">${c}</span></button>`).join("");
+  document.querySelectorAll(`#${el} .fchip`).forEach(b => b.onclick = () => {
+    const k = b.dataset.g, v = b.dataset.v;
+    if (v === "__all") prefs[k] = [];
+    else prefs[k] = prefs[k].includes(v) ? prefs[k].filter(x => x !== v) : [...prefs[k], v];
+    savePrefs(); renderFilters(); renderJobs();
+  });
+}
+function renderFilters(){
+  /* 方向 chips（独立多选 + 计数） */
+  const rc = roleCounts();
+  const roleKeys = ROLE_RULES.map(r => r.k).concat(["other"]);
+  document.getElementById("fRole").innerHTML =
+    `<button class="fchip ${prefs.roles.length?"":"on"}" data-role="__all">全部方向</button>` +
+    roleKeys.map(k => `<button class="fchip ${prefs.roles.includes(k)?"on":""} ${(rc.get(k)||0)===0?"zero":""}"
+      data-role="${k}">${roleName(k)}<span class="n">${rc.get(k)||0}</span></button>`).join("");
+  /* 同步"全部方向"高亮：有任一选中即取消 */
+  const allBtn = document.querySelector('#fRole .fchip[data-role="__all"]');
+  if (allBtn) allBtn.classList.toggle("on", prefs.roles.length === 0);
+  document.querySelectorAll("#fRole .fchip").forEach(b => b.onclick = () => {
+    const k = b.dataset.role;
+    if (k === "__all") prefs.roles = [];
+    else prefs.roles = prefs.roles.includes(k) ? prefs.roles.filter(x => x !== k) : [...prefs.roles, k];
+    savePrefs(); syncRoleHash(); renderJobs();
+  });
+  /* 仅在用户已产生方向选择时同步导航链接；不在初始渲染写 URL，避免覆盖分享链接 */
+  const navJobs = document.querySelector('#nav a[data-page="jobs"]');
+  if (navJobs) navJobs.setAttribute("href", "#/jobs" + (prefs.roles.length ? "?role=" + prefs.roles.join(",") : ""));
+
+  chipGroup("fPlat", allPlatforms(), "plats", "全部平台");
+  chipGroup("fKind", uniqCount(JOBS,"kind"), "kinds", "全部类型");
+  chipGroup("fScale", uniqCount(JOBS,"scale"), "scales", "全部规模");
+  chipGroup("fChannel", uniqCount(JOBS,"channel"), "channels", "全部渠道");
+
+  document.getElementById("fTier").innerHTML =
+    [["all","全部"],["1","重点审核"],["2","优先"],["3","观察"],["0","不建议"]].map(([v,l]) =>
+      `<button class="fchip ${prefs.tier===v?"on":""}" data-t="${v}">${l}</button>`).join("");
+  document.querySelectorAll("#fTier .fchip").forEach(b => b.onclick = () => {
+    prefs.tier = b.dataset.t; savePrefs(); renderFilters(); renderJobs();
+  });
+
+  document.getElementById("fSort").innerHTML =
+    [["score","匹配度"],["new","最新"],["pay","薪酬"]].map(([v,l]) =>
+      `<button class="fchip ${prefs.sort===v?"on":""}" data-s="${v}">${l}</button>`).join("");
+  document.querySelectorAll("#fSort .fchip").forEach(b => b.onclick = () => {
+    prefs.sort = b.dataset.s; savePrefs(); renderFilters(); renderJobs();
+  });
+}
+function filteredJobs(){
+  // 重复发布由导出层标为 duplicate，前端不展示（主记录上会提示"另有 N 条同类"）
+  let list = JOBS.slice().filter(j => j.stage !== "duplicate").filter(dirMatch);
+  /* 默认只显示「能打开原招聘页、能投」的岗位。
+   * 只有聚合转载页（opennash / 全职招聘网 / 鱼泡转载等）的岗位点了也投不了，
+   * 放在主列表里只会让人白点，默认隐藏；需要时可在筛选里打开。 */
+  if (!prefs.showAgg) list = list.filter(investable);
+  if (prefs.roles.length) list = list.filter(j => prefs.roles.includes(roleOf(j)));
+  if (prefs.plats.length) list = list.filter(j => j.platforms.some(p => prefs.plats.includes(p.n)));
+  if (prefs.kinds.length) list = list.filter(j => prefs.kinds.includes(j.kind));
+  if (prefs.scales.length) list = list.filter(j => prefs.scales.includes(j.scale));
+  if (prefs.channels.length) list = list.filter(j => prefs.channels.includes(j.channel));
+  if (prefs.tier !== "all") list = list.filter(j => String(j.tier) === prefs.tier);
+  if (prefs.q){
+    const q = prefs.q.toLowerCase();
+    list = list.filter(j => (j.title + j.company + j.city + (j.kind||"") + j.keywords.map(k=>k.k).join(""))
+      .toLowerCase().includes(q));
+  }
+  if (prefs.sort === "score"){
+    // 可行动优先：能投的排前面，同层再按匹配度。
+    // 否则「97 分但不可投」会压在「93 分明天就能投」头上，误导决策。
+    const rank = { actionable: 2, matchable: 1 };
+    list.sort((a,b) => (rank[b.stage]||0) - (rank[a.stage]||0) || (scNum(b) ?? -1) - (scNum(a) ?? -1));
+  }
+  else if (prefs.sort === "new") list.sort((a,b) => (b.firstSeenAt||"").localeCompare(a.firstSeenAt||"") || (scNum(b) ?? -1) - (scNum(a) ?? -1));
+  else list.sort((a,b) => (parseInt(b.salary)||0) - (parseInt(a.salary)||0) || (scNum(b) ?? -1) - (scNum(a) ?? -1));
+  return list;
+}
+/* 分批渲染：每批 30 行，避免大列表一次性 innerHTML 卡顿（T7） */
+const RENDER_BATCH = 30;
+let jobRenderToken = 0;
+function jobRowHTML(j){
+  const done = applied[j.id] === "done";
+  const multi = j.platforms.length > 1;
+  const q = QT[j.qualityTier] || QT.pending;
+  const scoreTxt = scNum(j) === null ? "未评分" : j.score + "%";
+  return `<tr data-modal="${j.id}" tabindex="0" role="button"
+      aria-label="${esc(j.title)} · ${esc(j.company)} · 匹配 ${scoreTxt} · ${esc(q.label)}，回车查看详情">
+      <td><div class="job-t">${esc(j.title)}</div><div class="job-c">${esc(j.company)}</div></td>
+      <td class="pay">${esc(j.salary)}</td>
+      <td class="city">${esc(j.city)}</td>
+      <td><div class="src">${j.platforms.map(p => `<span class="pchip ${isAggUrl(p.u)?"agg":(multi?"dup":"")}" title="${isAggUrl(p.u)?"聚合转载页，页面上没有投递入口":"原招聘页，可直接投递"}">${esc(p.n)}${isAggUrl(p.u)?"·转载":""}</span>`).join("")}</div>
+        <span class="m-only tag d0">${esc(j.salary)}</span>
+        <span class="m-only tag d0">${esc(j.city)}</span>
+        <span class="m-only tag ${(DIR[j.dir]||DIR.biz).cls}">${(DIR[j.dir]||DIR.biz).name.split(" ")[0]}</span>
+        <span class="m-only tag ${q.cls}">${q.label}</span></td>
+      <td><span class="tag ${(DIR[j.dir]||DIR.biz).cls}">${(DIR[j.dir]||DIR.biz).name.split(" ")[0]}</span></td>
+      <td class="sc" style="color:${scColor(j)}">${scText(j)}${j.scoreKind === "reference" ? `<sup class="refmark" title="参考分：缺少完整JD或逐条证据，不作为确定匹配度">参</sup>` : ""}${scNum(j)===null ? `<sup class="refmark" title="未取得完整JD，按规则不输出匹配分">未评</sup>` : ""}</td>
+      <td><span class="tag ${q.cls}" title="${esc(q.desc)}">${q.label}</span>
+        ${j.salaryConflict ? `<span class="tag d0" title="库内薪资与来源页面不一致" style="margin-left:4px">薪资存疑</span>` : ""}</td>
+      <td style="white-space:nowrap"><button class="mini-btn" data-open="${j.id}" aria-label="查看岗位详情：${esc(j.title)}">详情</button> <button class="mini-btn ${done?"on":""}" data-mark="${j.id}"
+        aria-label="${done?"撤销已投记录":"标记"}：${esc(j.title)}" aria-pressed="${done?"true":"false"}">${done?"已投 ✓":"我已投"}</button></td>
+    </tr>`;
+}
+function bindJobRows(scope){
+  scope.querySelectorAll("#jobTbody tr").forEach(tr => {
+    tr.onclick = (e) => { if (e.target.closest("[data-mark],[data-open]")) return; openJobDetail(tr.dataset.modal); };
+    tr.onkeydown = (e) => {
+      if (e.target.closest("[data-mark],[data-open]")) return;
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openJobDetail(tr.dataset.modal); }
+    };
+  });
+  scope.querySelectorAll("#jobTbody [data-mark]").forEach(b => b.onclick = (e) => {
+    e.stopPropagation(); toggleApply(b.dataset.mark);
+  });
+  scope.querySelectorAll("#jobTbody [data-open]").forEach(b => b.onclick = (e) => {
+    e.stopPropagation(); openJobDetail(b.dataset.open);
+  });
+}
+function renderJobs(){
+  renderFilters();
+  const list = filteredJobs();
+  const aggHidden = JOBS.filter(j => j.stage !== "duplicate").filter(dirMatch).filter(j => !investable(j)).length;
+  document.getElementById("jobCount").innerHTML =
+    `显示 ${list.length} 条 · 每条都能打开原招聘页` +
+    (aggHidden ? ` · 另有 <b>${aggHidden}</b> 条只有转载页已隐藏 <button class="mini-btn" id="aggToggle" style="margin-left:4px">${prefs.showAgg?"重新隐藏":"显示"}</button>` : "");
+  const at = document.getElementById("aggToggle");
+  if (at) at.onclick = () => { prefs.showAgg = !prefs.showAgg; savePrefs(); renderJobs(); };
+  const active = [];
+  if (prefs.roles.length) active.push("方向:" + prefs.roles.map(roleName).join("/"));
+  if (prefs.plats.length) active.push("平台:" + prefs.plats.join("/"));
+  if (prefs.kinds.length) active.push("企业:" + prefs.kinds.join("/"));
+  if (prefs.tier !== "all") active.push("分档:" + TIER[prefs.tier]);
+  document.getElementById("activeFilters").textContent = active.length ? active.join(" · ") : "";
+
+  /* 分批渲染：首屏先出 30 行，剩余用 requestAnimationFrame 逐批追加 */
+  const token = ++jobRenderToken;
+  const tbody = document.getElementById("jobTbody");
+  tbody.innerHTML = "";
+  const firstBatch = list.slice(0, RENDER_BATCH);
+  tbody.innerHTML = firstBatch.map(jobRowHTML).join("");
+  bindJobRows(document);
+  let cursor = RENDER_BATCH;
+  (function appendBatch(){
+    if (token !== jobRenderToken) return;       /* 已被新的渲染取代，停止追加 */
+    if (cursor >= list.length) return;
+    const slice = list.slice(cursor, cursor + RENDER_BATCH);
+    cursor += RENDER_BATCH;
+    const tmp = document.createElement("tbody");
+    tmp.innerHTML = slice.map(jobRowHTML).join("");
+    while (tmp.firstChild) tbody.appendChild(tmp.firstChild);
+    bindJobRows(document);
+    /* setTimeout 而非 rAF：隐藏/后台 iframe 中 rAF 会被节流甚至暂停，导致列表补不全 */
+    setTimeout(appendBatch, 0);
+  })();
+
+  document.getElementById("jobEmpty").style.display = list.length ? "none" : "block";
+  document.getElementById("jobEmpty").innerHTML = list.length ? "" :
+    `<div class="empty"><div class="ico">◇</div><div class="t">没有符合条件的岗位</div><div class="s">调整方向、平台或分档条件再试</div></div>`;
+}
+function toggleApply(id){
+  const j = jobById(id);
+  if (applied[id] === "done"){
+    /* 撤销：只删除「这条投递记录」，岗位本身仍在岗位库，列表照常可见 */
+    if (!confirm("撤销这条投递记录？\n\n只会删掉「已投」这条记录，岗位仍保留在岗位库，漏斗计数相应减少。")) return;
+    delete applied[id];
+    apps = apps.filter(a => a.jobId !== id);
+    saveApplied(); saveApps();
+  } else {
+    /* 标记前确认：避免误点被当成真实投递 */
+    if (!confirm("确认你已经在原招聘页完成投递？\n\n" + (j ? j.title + " · " + j.company : "") + "\n\n点「确定」只记录「我已投」，不会替你发送任何消息。")) return;
+    applied[id] = "done";
+    saveApplied();
+    addApp(id);                       /* 生成投递记录，进入转化漏斗 */
+    const it = queue.find(q => q.jobId === id);
+    if (it && !it.draft){
+      it.draft = { text: draftFor(jobById(id)), at: new Date().toISOString() };
+      it.status = (it.status === "queued" || it.status === "approved") ? "sent" : it.status;
+      it.sentAt = it.sentAt || new Date().toISOString();
+      saveQueue();
+    }
+  }
+  renderJobs(); renderOverview(); renderApply(); renderTrack();
+  toast(applied[id] === "done" ? "已标记已投，可在「投递追踪」跟进" : "已取消已投标记");
+}
+
+/* ===================== 弹窗（统一组件 openJobDetail） ===================== */
+const TABS = [
+  { k:"jd",    n:"概览与 JD" },
+  { k:"match", n:"匹配分析" },
+  { k:"exp",   n:"经历对照" },
+  { k:"apply", n:"投递准备" },
+  { k:"hist",  n:"历史记录" }
+];
+let lastFocus = null;
+function openJobDetail(job){
+  const j = typeof job === "string" ? jobById(job) : job;
+  if (!j) return;
+  curJob = j.id;
+  curTab = (new URLSearchParams(location.search).get("tab") || "match");
+  lastFocus = document.activeElement;
+  document.getElementById("moHd").innerHTML = `
+    ${logoHTML(j)}
+    <div class="mo-title">
+      <h3 id="moTitle">${esc(j.title)}</h3>
+      <div class="mo-meta" id="moMeta">
+        <b>${esc(j.company)}</b><span>${esc(j.salary)}</span><span>${esc(j.city)}</span>
+        <span class="tag ${TIER_CLS[j.tier]||"d0"}">${TIER[j.tier]||"—"}</span>
+        <span>${esc(j.kind||"")}</span><span>${esc(j.scale||"")}</span><span>${esc(j.channel||"")}</span>
+      </div>
+    </div>
+    <div class="mo-score">
+      <div class="v" style="color:${scColor(j)}">${scNum(j)===null ? "—" : j.score}<span style="font-size:10px">${scNum(j)===null ? "" : "%"}</span></div>
+      <div class="l" style="color:${scColor(j)}">${scNum(j)===null ? "未评分" : scoreLabel(j.score)}</div>
+      <div style="font-size:9px;margin-top:3px">${(() => { const m = scoreKindMeta(j); return m ? `<span class="sk-badge ${m.cls}" title="${esc(m.tip)}">${esc(m.t)}</span>` : ""; })()}</div>
+    </div>
+    <button class="mo-x" data-close aria-label="关闭弹窗">×</button>`;
+  if (!TABS.some(t => t.k === curTab)) curTab = "match";
+  document.getElementById("moTabs").innerHTML = TABS.map(t =>
+    `<button data-tab="${t.k}" role="tab" aria-selected="${t.k===curTab?"true":"false"}" class="${t.k===curTab?"on":""}">${t.n}</button>`).join("");
+  renderModalBody();
+  document.getElementById("mo").classList.add("on");
+  document.body.style.overflow = "hidden";
+  /* 焦点进入弹窗（键盘可达） */
+  const f = document.querySelector("#mo .mo-x");
+  if (f) f.focus();
+}
+function openModal(id){ return openJobDetail(id); }
+function copyText(text, btn){
+  const done = () => {
+    if (btn){ btn.textContent = "已复制"; setTimeout(() => { btn.textContent = btn.dataset.orig || "复制话术"; }, 1400); }
+    const live = document.getElementById("ariaLive");
+    if (live) live.textContent = "话术已复制到剪贴板";
+  };
+  function fallback(){
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else fallback();
+}
+function closeModal(){
+  document.getElementById("mo").classList.remove("on");
+  document.body.style.overflow = "";
+  const lf = lastFocus; lastFocus = null;
+  if (lf && typeof lf.focus === "function" && document.contains(lf)){ try{ lf.focus(); }catch(e){} }
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape"){
+    if (document.getElementById("mo").classList.contains("on")){ closeModal(); return; }
+    const sb = document.getElementById("sidebar");
+    if (sb && sb.classList.contains("open")){ setSidebar(false); }
+    return;
+  }
+  if (e.key === "Tab" && document.getElementById("mo").classList.contains("on")){
+    const f = Array.prototype.filter.call(
+      document.querySelectorAll("#mo a[href], #mo button, #mo input, #mo select, #mo [tabindex]:not([tabindex='-1'])"),
+      el => el.offsetParent !== null
+    );
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  }
+});
+function renderModalBody(){
+  const j = jobById(curJob);
+  if (!j) return;
+  const isDone = applied[j.id] === "done";
+  const it = queue.find(q => q.jobId === j.id);
+
+  const q = QT[j.qualityTier] || QT.pending;
+  const paneJD = `
+    <div class="blk"><h5>数据质量</h5>
+      <div class="qbar ${j.qualityTier === "lead" ? "bad" : j.qualityTier === "pending" ? "warn" : ""}">
+        <span class="tag ${q.cls}">${q.label}</span>
+        <span style="flex:1;min-width:180px">${esc(j.qualityReason || q.desc)}</span>
+      </div>
+      <dl class="kv">
+        <dt>匹配分性质</dt><dd>${(() => {
+          const m = scoreKindMeta(j);
+          if (!m) return "";
+          const extra = scNum(j)===null
+            ? "，未取得完整 JD 快照，按规则不输出匹配分"
+            : (j.scoreKind === "reference" ? "，不是确定匹配度" : "，规则 " + esc(j.ruleVersion||""));
+          return `<span class="sk-badge ${m.cls}" title="${esc(m.tip)}">${esc(m.t)}</span>${extra}`;
+        })()}</dd>
+        <dt>平台原始ID</dt><dd>${esc(j.platformJobId || "未取得")}</dd>
+        <dt>JD 快照</dt><dd>${j.jdText ? "已保存 " + j.jdText.length + " 字（" + esc((j.jdCapturedAt||"").slice(0,16)) + "）" : "<b style='color:var(--accent-ink)'>未取得</b>"}</dd>
+        <dt>薪资核验</dt><dd>${j.salaryVerified ? "已从岗位自身页面读取" : "<b style='color:var(--accent-ink)'>未核验</b>"}</dd>
+        <dt>在招状态</dt><dd>${{
+          alive: "<b style='color:var(--green-ink)'>页面明确在招</b>",
+          inferred: "<b style='color:var(--amber-ink)'>推断在招</b>　页面与 JD 可读、招聘者近期活跃、无关闭标记，但平台未明确标注在招；投递前请点开原链接确认",
+          closed: "<b style='color:var(--accent-ink)'>已关闭</b>",
+          unknown: "未确认"
+        }[j.aliveStatus] || "未确认"}</dd>
+        <dt>最近核验</dt><dd>${esc((j.lastVerifiedAt||"—").slice(0,16))}</dd>
+      </dl>
+      ${j.salaryConflict ? `<div class="qbar bad" style="margin-top:8px"><b>薪资存疑</b>　${esc(j.salaryNote || "")}</div>` : ""}
+    </div>
+    ${j.jdText ? `<div class="blk"><h5>JD 原文快照</h5><div class="jd-snap">${esc(j.jdText)}</div></div>` : ""}
+    <div class="blk"><h5>基本信息</h5>
+      <dl class="kv">
+        <dt>企业</dt><dd>${esc(j.company)}</dd>
+        <dt>企业类型</dt><dd>${esc(j.kind||"—")}</dd>
+        <dt>企业规模</dt><dd>${esc(j.scale||"—")}</dd>
+        <dt>渠道</dt><dd>${esc(j.channel||"—")}</dd>
+        <dt>薪酬</dt><dd>${esc(j.salary)}（原始发布口径，未换算年薪）</dd>
+        <dt>城市</dt><dd>${esc(j.city)}</dd>
+        <dt>经验要求</dt><dd>${esc(j.exp)}</dd>
+        <dt>来源核验</dt><dd>链接可访问，<b>在招状态未逐一核实</b></dd>
+        <dt>首次发现</dt><dd>${esc(j.firstSeenAt||"—")}</dd>
+      </dl>
+    </div>
+    <div class="blk"><h5>来源与原文 · 去哪投</h5>
+      ${origPlatforms(j).length ? `
+        <div style="font-size:11px;color:var(--green-ink);font-weight:600;margin-bottom:6px">可投递的原招聘页</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">
+          ${origPlatforms(j).map(p => `<a class="mini-btn go" href="${esc(p.u)}" target="_blank" rel="noopener" title="${esc(p.n)} 原招聘页">${esc(p.n)} 去投递 ↗</a>`).join("")}
+        </div>` : ""}
+      ${aggPlatforms(j).length ? `
+        <div style="font-size:11px;color:var(--amber-ink);font-weight:600;margin-bottom:6px">聚合转载页（只能看，页面没有投递入口）</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px">
+          ${aggPlatforms(j).map(p => `<a class="mini-btn" href="${esc(p.u)}" target="_blank" rel="noopener" title="转载页，用于核对 JD；请勿在此找投递按钮">${esc(p.n)} 查看转载页 ↗</a>`).join("")}
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">${channelLinksHTML(j)}</div>
+        <div class="note-box" style="margin-bottom:10px"><b>为什么给你搜索链接</b>　这条岗位来自聚合站转载，转载页上没有投递按钮。用上面的链接到猎聘按岗位名重搜，找到真实在招那条再投。</div>` : ""}
+      <div class="note-box" style="margin-top:10px">
+        <b>说明</b>：本页未保存完整 JD 原文快照。匹配分析基于检索时读取的岗位描述，原文以链接为准。
+      </div>
+    </div>`;
+
+  const paneMatch = `
+    <div class="blk"><h5>匹配归因</h5>
+      <div style="font-size:12px;line-height:1.7;color:var(--ink-2)">
+        <b style="color:var(--ink)">${esc(j.fitType)}</b> —— ${esc(j.fitNote)}
+      </div>
+    </div>
+    <div class="blk"><h5>六维得分 · 合计 ${scNum(j)===null ? "—（未评分）" : j.score}${j.scoreKind === "reference" ? "（参考）" : ""}</h5>
+      ${!j.breakdown ? `<div class="qbar warn" style="margin-bottom:8px"><b>未评分</b>　该岗位尚未取得完整 JD 快照，按评分规则不输出匹配分；请以「线索」对待，不进入推荐队列。</div>` : ""}
+      ${j.breakdown && j.scoreKind === "reference" ? `<div class="qbar warn" style="margin-bottom:8px"><b>参考分</b>　该岗位缺少完整 JD 快照或逐条证据映射，六维得分为基于标题与摘要的估算，不得作为确定匹配度对外表述。</div>` : ""}
+      ${j.breakdown ? `<div class="dim-legend">
+        <span class="dim-lg ev">📎 证据分</span><span class="dim-lg">按 JD 原文与履历逐条比对，可追溯</span>
+        <span class="dim-lg rl">ƒ 规则分</span><span class="dim-lg">按规则计算，无原文可引用</span>
+      </div>` : ""}
+      ${j.breakdown ? Object.keys(BD).map(k => {
+        const dk = DIM_KIND[k] || { k:"rule", ico:"ƒ", tip:"按规则计算" };
+        const bdMeta = BD[k] || [k, 1];
+        const got = Number(j.breakdown[k]) || 0;
+        return `<div class="dim-row ${dk.k}" title="${esc(bdMeta[0])} · ${esc(dk.tip)}">
+          <span class="l"><i class="dim-ico ${dk.k}" aria-hidden="true">${dk.ico}</i>${bdMeta[0]}</span>
+          <div class="t"><i style="width:${Math.min(100, got/bdMeta[1]*100)}%"></i></div>
+          <span class="v">${got}/${bdMeta[1]}</span></div>`;
+      }).join("") : ""}
+      <div style="font-size:10px;color:var(--dim);margin-top:6px;line-height:1.6">
+        行业/业务域/技能为证据分（可看原文）；职能/层级/地点为规则分（年限差值、城市匹配等）。<br>
+        地点维度按「无地域限制」计满分；硬门槛未系统核验，分数不代表录用概率。
+      </div>
+    </div>
+    <div class="blk"><h5>关键词命中</h5>
+      <div class="kws">${j.keywords.map(k =>
+        `<span class="kw ${k.h===1?"h1":k.h===0?"h0":"h5"}">${esc(k.k)}</span>`).join("")}</div>
+    </div>
+    <div class="blk"><h5>能力差距</h5>
+      <div class="note-box"><b>短板</b>　${esc(j.gaps)}</div>
+    </div>`;
+
+  const paneExp = `
+    <div class="blk"><h5>经历对照 · 你做过什么 → 对方要什么</h5>
+      <div class="pairs">${j.evidence.map(e => `
+        <div class="pr">
+          <div class="a"><em>你的经历</em>${esc(e.src)}</div>
+          <div class="m"><i class="${lvMeta(e.lv)[1]}"></i></div>
+          <div class="b"><em>岗位要求</em>${esc(e.jd)}</div>
+        </div>`).join("")}</div>
+      <div style="display:flex;gap:12px;margin-top:8px;font-size:9.5px;color:var(--dim)">
+        <span>● 强匹配</span><span style="color:var(--amber-ink)">● 部分</span><span>● 弱相关</span>
+      </div>
+    </div>
+    <div class="blk"><h5>证据来源提示</h5>
+      <div class="note-box">经历描述取自 MASTER_PROFILE 与已确认简历口径。涉及具体项目阶段、责任边界与统计数字，面试前需按事实库复核，不在此处放大。</div>
+    </div>`;
+
+  const sp = j.skillPack || null;
+  const paneApply = `
+    ${sp ? `
+    <div class="blk"><h5>打招呼话术 · 首次触达（${sp.pitchChars} 字）</h5>
+      <div class="jd-box">${esc(sp.pitch)}</div>
+      <div style="margin-top:6px"><button class="mini-btn" data-copy="${j.id}" data-orig="复制话术">复制话术</button></div>
+      <div style="font-size:10px;color:var(--dim);margin-top:6px">来自 E 线话术库，已按方向取值并代入姓名年限；发送前请按平台实际字数再核一次。</div>
+    </div>
+    <div class="blk"><h5>简历要点 · 这个岗位该突出什么</h5>
+      <ol style="margin:0;padding-left:18px;font-size:11.5px;line-height:1.85;color:var(--ink-2)">
+        ${sp.resumeFocus.map(x => `<li>${esc(x)}</li>`).join("")}
+      </ol>
+      <div style="font-size:10px;color:var(--dim);margin-top:6px">来自 C 线 claims，只陈述做过什么，不使用未核实的量化数字。</div>
+    </div>
+    <div class="blk"><h5>投递前必须问清</h5>
+      <ol style="margin:0;padding-left:18px;font-size:11.5px;line-height:1.85;color:var(--ink-2)">
+        ${sp.askPoints.map(x => `<li>${esc(x)}</li>`).join("")}
+      </ol>
+    </div>
+    <div class="blk"><h5>追问跟进话术</h5>
+      <div class="jd-box">${esc(sp.pitchFollow)}</div>
+    </div>` : ""}
+    <div class="blk"><h5>拟稿（未发送）</h5>
+      <div class="jd-box">${esc(it && it.draft ? it.draft.text : draftFor(j))}</div>
+      <div style="font-size:10px;color:var(--dim);margin-top:6px">拟稿仅为模板，需本人确认后才可对外发送。</div>
+    </div>
+    <div class="blk"><h5>投递前检查</h5>
+      <dl class="kv">
+        <dt>渠道</dt><dd>${esc(j.channel||"—")}</dd>
+        <dt>来源平台</dt><dd>${esc(j.platforms.map(p=>p.n).join(" / "))}</dd>
+        <dt>同名重复</dt><dd>${j.platforms.length>1 ? "该岗位出现在 "+j.platforms.length+" 个平台，只投一个主渠道" : "未发现重复"}</dd>
+        <dt>简历版本</dt><dd>通用版 T1.0（正式稿冻结中）</dd>
+        <dt>硬门槛</dt><dd>未系统核验</dd>
+        <dt>授权</dt><dd>外部发送需本人明确授权</dd>
+      </dl>
+    </div>`;
+
+  const paneHist = `
+    <div class="blk"><h5>历史记录</h5>
+      ${it ? `<dl class="kv">
+        <dt>计划时间</dt><dd>${fmtDate(it.planAt)}</dd>
+        <dt>队列状态</dt><dd>${ST[it.status] ? ST[it.status].label : it.status}</dd>
+        <dt>实际发送</dt><dd>${it.sentAt ? fmtDate(it.sentAt) : "未发送"}</dd>
+        <dt>回执</dt><dd>${it.receipt || "无"}</dd>
+      </dl>` : `<div style="font-size:11.5px;color:var(--dim)">该岗位尚未进入投递队列。</div>`}
+      <div class="note-box" style="margin-top:10px">
+        <b>注意</b>：本地标记不等于平台已发送。真实投递需在平台上完成后回填回执，两者分开记录。
+      </div>
+    </div>`;
+
+  document.getElementById("moBd").innerHTML = `
+    <div class="tabpane ${curTab==="jd"?"on":""}">${paneJD}</div>
+    <div class="tabpane ${curTab==="match"?"on":""}">${paneMatch}</div>
+    <div class="tabpane ${curTab==="exp"?"on":""}">${paneExp}</div>
+    <div class="tabpane ${curTab==="apply"?"on":""}">${paneApply}</div>
+    <div class="tabpane ${curTab==="hist"?"on":""}">${paneHist}</div>`;
+
+  document.getElementById("moTabs").querySelectorAll("button").forEach(b => b.onclick = () => {
+    curTab = b.dataset.tab;
+    document.querySelectorAll("#moTabs button").forEach(x => {
+      const on = x === b;
+      x.classList.toggle("on", on);
+      x.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.querySelectorAll("#moBd .tabpane").forEach((p,i) => p.classList.toggle("on", TABS[i].k === curTab));
+  });
+
+  document.getElementById("moFt").innerHTML = `
+    <button class="mini-btn ${isDone?"on":""}" data-mm="${j.id}">${isDone?"已投 ✓":"我已投"}</button>
+    <button class="mini-btn" data-copy="${j.id}" data-orig="复制话术">复制话术</button>
+    <span class="spacer"></span>
+    <button class="mini-btn" data-close aria-label="关闭弹窗">关闭</button>
+    ${j.platforms.map(p => `<a class="mini-btn" href="${esc(p.u)}" target="_blank" rel="noopener">在${esc(p.n)}打开 ↗</a>`).join("")}`;
+  document.querySelectorAll("[data-mm]").forEach(b => b.onclick = () => { toggleApply(b.dataset.mm); renderModalBody(); });
+  document.querySelectorAll("#mo [data-close]").forEach(b => b.onclick = closeModal);
+  document.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => {
+    const jj = jobById(b.dataset.copy);
+    if (!jj) return;
+    const sp = jj.skillPack;
+    copyText(sp && sp.pitch ? sp.pitch : draftFor(jj), b);
+  });
+}
+
+/* ===================== 投递中心 ===================== */
+/* ===================== 投递材料（简历/话术/原站链接）===================== */
+// 简历与话术索引：由构建脚本注入 window.MATERIALS
+function matOf(j){
+  const M = window.MATERIALS || {};
+  const t = (j && j.title || "").trim();
+  return M[t] || null;
+}
+function resumeBtn(j){
+  const m = matOf(j);
+  if (!m || !m.resHtml) return `<button class="mini-btn" data-res="${esc(j.id)}" title="无定制简历，点开可用正式简历投">简历*</button>`;
+  return `<button class="mini-btn mat" data-res="${esc(j.id)}">简历</button>`;
+}
+function scriptBtn(j){
+  const m = matOf(j);
+  if (!m || !m.scrHtml) return `<button class="mini-btn" data-scr="${esc(j.id)}" title="无定制话术，点开给开场初稿">话术*</button>`;
+  return `<button class="mini-btn mat" data-scr="${esc(j.id)}">话术</button>`;
+}
+/* ===== 链接可信度：区分「原招聘页」与「转载/聚合页」 =====
+ * 用户要的是能真正投递的入口。opennash、全职招聘网、鱼泡转载、中国中小企业服务网等
+ * 只是把别家岗位再发一遍，页面上没有投递动作，不能当作投递入口给用户。
+ */
+const AGG_HOSTS = ["opennash.com","chinasme.cn","yupao.com","ruyuejian.com","walre.com",
+                   "xiaoshanjob.com","ynkmrc.com","quanzhi.com","haojianli.me","shiboyi.com"];
+function hostOf(u){ try{ return new URL(u).hostname.toLowerCase(); }catch(e){ return ""; } }
+function isAggUrl(u){ const h = hostOf(u); return !!h && AGG_HOSTS.some(x => h === x || h.endsWith("." + x)); }
+function origPlatforms(j){ return ((j && j.platforms) || []).filter(p => p.u && !isAggUrl(p.u)); }
+function aggPlatforms(j){ return ((j && j.platforms) || []).filter(p => p.u && isAggUrl(p.u)); }
+/* 只有转载页时，给一个到主渠道搜同名岗位的入口，而不是把用户丢到不能投的页面 */
+function searchUrl(j){
+  return "https://www.liepin.com/zhaopin/?key=" + encodeURIComponent(String(j.title || "").replace(/\s+/g, " ").trim());
+}
+function bossSearchUrl(j){
+  return "https://www.zhipin.com/web/geek/job?query=" + encodeURIComponent(String(j.title || "").replace(/\s+/g, " ").trim());
+}
+/* 只有转载页时的「去哪个平台投」：给两个主流平台的真搜索页，点进去就能找到同名岗 */
+function channelLinksHTML(j){
+  return `<a class="mini-btn go" href="${esc(searchUrl(j))}" target="_blank" rel="noopener">猎聘搜同名岗 ↗</a>
+    <a class="mini-btn go" href="${esc(bossSearchUrl(j))}" target="_blank" rel="noopener">BOSS搜同名岗 ↗</a>`;
+}
+function applyBtn(j){
+  const orig = origPlatforms(j)[0];
+  if (orig) return `<a class="mini-btn go" href="${esc(orig.u)}" target="_blank" rel="noopener"
+    title="在${esc(orig.n)}打开原招聘页投递">去投递 ↗</a>`;
+  if (aggPlatforms(j).length)
+    return `<a class="mini-btn" href="${esc(searchUrl(j))}" target="_blank" rel="noopener"
+      title="这条只有聚合转载页，转载页上没有投递入口；已按岗位名到猎聘搜同名岗位">猎聘搜同名岗 ↗</a>`;
+  return `<span class="mat-none">无链接</span>`;
+}
+
+/* 无定制材料时的兜底：不让用户点开只看到「暂无内容」。
+ * 简历：给正式简历下载 + 该岗应突出什么（取自 JD 关键词与已核验证据）；
+ * 话术：给可直接复制的开场初稿，并说明按 JD 补一句具体场景。 */
+function fallbackResumeHTML(j){
+  const kws = (j.keywords || []).filter(k => k.h > 0).slice(0, 5).map(k => k.k);
+  const rf = META.resume && META.resume.file;
+  return `<div class="blk"><h5>用正式简历投这个岗位</h5>
+    <div class="note-box" style="margin-bottom:10px">这个岗位没有单独做定制简历。直接用正式简历投，投前按下面的要点微调一到两句即可。</div>
+    ${rf ? `<a class="mini-btn go" href="${esc(rf)}" target="_blank" rel="noopener">下载正式简历 ↗</a>` : ""}
+  </div>
+  <div class="blk"><h5>投前要改的两处</h5>
+    <dl class="kv">
+      <dt>突出</dt><dd>${esc(j.fitType || "按 JD 首段的核心职责对齐")}</dd>
+      <dt>JD 关键词</dt><dd>${kws.length ? kws.map(esc).join(" · ") : "未提取到关键词"}</dd>
+      <dt>要补的短板</dt><dd>${esc(j.gaps || "无记录")}</dd>
+      <dt>原始 JD</dt><dd>${j.jdText ? "详情页「概览与 JD」可看全文（" + j.jdText.length + " 字）" : "未保存快照，请点原链接查看"}</dd>
+    </dl>
+  </div>`;
+}
+function fallbackScriptHTML(j){
+  const kws = (j.keywords || []).filter(k => k.h >= 0.5).slice(0, 3).map(k => k.k);
+  const txt = draftFor(j);
+  return `<div class="blk"><h5>开场话术初稿（可直接复制）</h5>
+    <div class="jd-box" data-fb-script>${esc(txt)}</div>
+    <div class="note-box" style="margin-top:8px">这是按你的方向写的通用开场。发送前建议补一句这个岗位的具体场景${kws.length ? "，例如「" + kws.map(esc).join("」「") + "」" : ""}，回复率会明显高一些。</div>
+  </div>`;
+}
+function openMaterial(id, kind){
+  const j = jobById(id);
+  if (!j) return;
+  const m = matOf(j);
+  const has = m && (kind === "res" ? m.resHtml : m.scrHtml);
+  const body = has ? (kind === "res" ? m.resHtml : m.scrHtml)
+                   : (kind === "res" ? fallbackResumeHTML(j) : fallbackScriptHTML(j));
+  const title = (kind === "res" ? "简历 · " : "话术 · ") + j.title;
+  const raw = has ? (kind === "res" ? m.resRaw : m.scrRaw) : null;
+  const box = document.getElementById("matModal");
+  box.querySelector(".mat-hd h3").textContent = title;
+  box.querySelector(".mat-bd").innerHTML = body;
+  box.querySelector("[data-copy]").onclick = () => {
+    const fb = box.querySelector("[data-fb-script]");
+    const txt = raw || (fb ? fb.innerText : null) || box.querySelector(".mat-bd").innerText;
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("已复制"));
+    else toast("请手动选择复制");
+  };
+  box.classList.add("on");
+}
+
+/* 投递中心展示池：全部可投岗位（stage=actionable），不受每日上限限制。
+ * 原实现只显示 queue（每日上限 DAILY_CAP 条），导致 69 个可投岗位只看到 8 条。 */
+/* 可投池：actionable 且必须有「原招聘页」链接。
+ * 只有聚合转载页的岗位投不了（页面上没有投递按钮），不能算进可投数量。 */
+function investable(j){ return origPlatforms(j).length > 0; }
+function applyPool(){
+  return JOBS.filter(j => j.stage === "actionable" && investable(j))
+    .sort((a,b) => (scNum(b) ?? -1) - (scNum(a) ?? -1));
+}
+
+function renderApply(){
+  const s = statCounts();
+  document.getElementById("qSummary").textContent = `可投 ${applyPool().length} · 待审核 ${s.pending} · 已批准 ${s.approved} · 已发送 ${s.sent}`;
+  document.getElementById("applyHint").innerHTML =
+    `<span><b>计划不等于已发送</b>。队列中的时间只是建议节奏，真实投递需在平台完成并回填回执。` +
+    `当前未接入任何平台消息接口，此处不显示伪造的 HR 回复。</span>`;
+
+  // 00 修正：展示全部可投岗位，而非仅队列内（每日上限）的少数几条
+  const pool = applyPool();
+  const qmap = {};
+  queue.forEach(q => { qmap[q.jobId] = q; });
+  const qlist = pool.map(j => {
+    const q = qmap[j.id];
+    return q || { jobId: j.id, planAt: null, status: "queued", draft: null, sentAt: null, receipt: null };
+  });
+  document.getElementById("queueTbody").innerHTML = qlist.map((it, i) => {
+    const j = jobById(it.jobId);
+    if (!j) return "";
+    const st = ST[it.status] || ST.queued;
+    return `<tr data-q="${it.jobId}">
+      <td style="font-size:10.5px;color:var(--dim);font-weight:600">${it.planAt ? fmtHM(it.planAt) : "待安排"}</td>
+      <td><div class="job-t">${esc(j.title)}</div><div class="job-c">${esc(j.company)}</div></td>
+      <td><span class="pchip">${esc(j.channel||"—")}</span></td>
+      <td><span class="tag ${st.cls}">${st.label}</span></td>
+      <td class="mat-cell">
+        ${resumeBtn(j)}${scriptBtn(j)}${applyBtn(j)}
+      </td>
+      <td>
+        ${it.status==="queued" ? `<button class="mini-btn" data-approve="${it.jobId}">加入今日计划</button>` : ""}
+        ${it.status==="approved" ? `<button class="mini-btn" data-send="${it.jobId}">我已投递</button>` : ""}
+        ${it.status!=="sent" ? `<button class="mini-btn" data-cancel="${it.jobId}">移出计划</button>` : ""}
+        <button class="mini-btn" data-view="${it.jobId}">详情</button>
+      </td>
+    </tr>`;
+  }).join("");
+
+  document.querySelectorAll("[data-approve]").forEach(b => b.onclick = (e) => {
+    e.stopPropagation(); setQ(b.dataset.approve, "approved");
+  });
+  document.querySelectorAll("[data-send]").forEach(b => b.onclick = (e) => {
+    e.stopPropagation();
+    const id = b.dataset.send, it = queue.find(q => q.jobId === id);
+    if (it){ it.status = "sent"; it.sentAt = new Date().toISOString(); it.receipt = "人工确认"; saveQueue(); }
+    addApp(id);                       /* 写入投递记录 → 进入「投递追踪」漏斗 */
+    renderApply(); renderTrack(); renderOverview();
+    toast("已记录，去「投递追踪」跟进度");
+  });
+  document.querySelectorAll("[data-cancel]").forEach(b => b.onclick = (e) => {
+    e.stopPropagation(); setQ(b.dataset.cancel, "skipped");
+  });
+  document.querySelectorAll("[data-view]").forEach(b => b.onclick = (e) => {
+    e.stopPropagation(); selectChat(b.dataset.view);
+  });
+  document.querySelectorAll("#queueTbody tr").forEach(tr => tr.onclick = () => selectChat(tr.dataset.q));
+
+  // 材料按钮：阻止冒泡，避免触发行点击
+  document.querySelectorAll("[data-res]").forEach(b => b.onclick = (e) => {
+    e.stopPropagation(); openMaterial(b.dataset.res, "res");
+  });
+  document.querySelectorAll("[data-scr]").forEach(b => b.onclick = (e) => {
+    e.stopPropagation(); openMaterial(b.dataset.scr, "scr");
+  });
+  document.querySelectorAll(".mat-cell a.go").forEach(a => a.onclick = (e) => e.stopPropagation());
+
+  if (!curJob || !queue.find(q => q.jobId === curJob)) curJob = queue[0] ? queue[0].jobId : null;
+  renderChat();
+}
+function setQ(id, st){
+  const it = queue.find(q => q.jobId === id);
+  if (it){ it.status = st; saveQueue(); renderApply(); }
+}
+function selectChat(id){ curJob = id; renderApply(); }
+function renderChat(){
+  const body = document.getElementById("chatBody");
+  const head = document.getElementById("chatWith");
+  const note = document.getElementById("chatNote");
+  if (!curJob){ body.innerHTML = `<div class="empty"><div class="t">未选择岗位</div></div>`; head.textContent = "未选择"; return; }
+  const j = jobById(curJob), it = queue.find(q => q.jobId === curJob);
+  head.textContent = j ? j.company : "";
+  const msgs = [];
+  if (it && it.draft){
+    msgs.push({ cls:"draft", who:"拟稿", text:it.draft.text, at:it.draft.at });
+  }
+  const a = appOf(curJob);
+  if (a && a.events && a.events.length){
+    a.events.slice().sort((x,y) => String(x.at||"").localeCompare(String(y.at||""))).forEach(ev => {
+      const l = (APP_ST[ev.st]||{}).l || ev.st;
+      msgs.push({ cls:"hr", who:"进度", text:`【${l}】${ev.note || ""}`, at:ev.at });
+    });
+  } else if (it && it.status === "sent" && it.sentAt){
+    msgs.push({ cls:"hr", who:"记录", text:"（人工确认已于 " + fmtDate(it.sentAt) + " 在平台发出，等待真实回执）", at:it.sentAt });
+  }
+  if (!msgs.length){
+    body.innerHTML = `<div class="empty" style="border:0;background:transparent">
+      <div class="ico">💬</div><div class="t">尚无沟通记录</div>
+      <div class="s">在「投递准备」标签页可查看拟稿。<br>真实发送后回填回执，记录才会出现在这里。</div></div>`;
+  } else {
+    body.innerHTML = msgs.map(m => `
+      <div class="msg ${m.cls}">
+        <div class="avatar">${m.who === "拟稿" ? "稿" : "记"}</div>
+        <div class="bubble">${esc(m.text)}<span class="tm">${esc(m.who)} · ${fmtDate(m.at)}</span></div>
+      </div>`).join("");
+  }
+  note.innerHTML = `拟稿与真实消息分开展示：虚线气泡为拟稿，不代表已发送。未接平台消息接口，HR 回复需手工补录。`;
+}
+
+/* ===================== 投递追踪（#track，转化闭环） ===================== */
+function renderTrack(){
+  const poolN = JOBS.filter(j => j.stage !== "duplicate").length;
+  const actN  = JOBS.filter(j => j.stage === "actionable" && investable(j)).length;
+  const P = apps.length;
+  const R1 = reached("read"), R2 = reached("replied"), R3 = reached("interview"), R4 = reached("offer");
+
+  const rows = [
+    { n:"抓取入库", c:poolN, col:"var(--primary-solid)", r:"起点" },
+    { n:"可投岗位", c:actN,  col:"var(--primary)",       r:pctTxt(pct(actN, poolN)) },
+    { n:"已投递",   c:P,     col:"var(--cyan)",          r:pctTxt(pct(P, actN)) },
+    { n:"已查看",   c:R1,    col:"var(--amber)",         r:pctTxt(pct(R1, P)) },
+    { n:"已回复",   c:R2,    col:"var(--accent)",        r:pctTxt(pct(R2, P)) },
+    { n:"面试中",   c:R3,    col:"var(--green)",         r:pctTxt(pct(R3, P)) },
+    { n:"已拿 Offer", c:R4,  col:"var(--green-ink)",     r:pctTxt(pct(R4, P)) }
+  ];
+  const maxN = Math.max(poolN, 1);
+  document.getElementById("fnBox").innerHTML =
+    `<div class="fn hd"><span class="n">环节</span><span class="bar"></span><span class="c">数量</span><span class="r">转化率</span></div>` +
+    rows.map(x => `<div class="fn"><span class="n">${x.n}</span>
+      <div class="bar"><i style="width:${Math.min(100, x.c/maxN*100)}%;background:${x.col}"></i></div>
+      <span class="c">${x.c}</span><span class="r">${x.r}</span></div>`).join("");
+  document.getElementById("fnNote").textContent = "漏斗随投递记录实时变化";
+
+  const rates = [
+    { l:"投递率", v:pct(P, actN), f:"已投 / 可投岗位" },
+    { l:"回复率", v:pct(R2, P),   f:"已回复 / 已投递" },
+    { l:"面试率", v:pct(R3, P),   f:"面试中 / 已投递" },
+    { l:"Offer 率", v:pct(R4, P), f:"Offer / 已投递" },
+    { l:"总成功率", v:pct(R4, actN), f:"Offer / 可投岗位" },
+    { l:"未跟进", v:overdueApps().length, f:"已过跟进日 · 需处理", raw:1 }
+  ];
+  document.getElementById("rateBox").innerHTML = rates.map(x => `
+    <div class="fn"><span class="n">${x.l}</span>
+      <div class="bar"><i style="width:${x.raw ? Math.min(100, x.v*20) : (x.v===null?0:Math.min(100,x.v))}%;background:${x.raw?(x.v?"var(--red)":"var(--green)"):"var(--primary)"}"></i></div>
+      <span class="c" style="${x.raw&&x.v?"color:var(--red-ink)":""}">${x.raw ? x.v : pctTxt(x.v)}</span>
+      <span class="r" style="font-size:9px">${x.f}</span></div>`).join("");
+
+  document.getElementById("trkSummary").textContent =
+    `共 ${P} 条 · 进行中 ${apps.filter(a=>!APP_END[a.status]).length} · 终态 ${apps.filter(a=>APP_END[a.status]).length}`;
+  const nb = document.getElementById("navTrack");
+  if (nb) nb.textContent = apps.length;
+
+  const list = apps.slice().sort((a,b) => String(b.appliedAt||"").localeCompare(String(a.appliedAt||"")));
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById("trkTbody").innerHTML = list.length ? list.map(a => {
+    const st = APP_ST[a.status] || APP_ST.applied;
+    const over = !APP_END[a.status] && a.nextFollowAt && a.nextFollowAt < today;
+    const j = jobById(a.jobId);
+    return `<tr data-trk="${esc(a.jobId)}">
+      <td><div class="job-t">${esc(a.title || (j?j.title:""))}</div><div class="job-c">${esc(a.company || (j?j.company:""))}</div></td>
+      <td><span class="pchip">${esc(a.channel || (j&&j.channel) || "—")}</span></td>
+      <td><span class="tm">${fmtDate(a.appliedAt)}</span></td>
+      <td><span class="tag ${st.cls}">${st.l}</span></td>
+      <td>${APP_END[a.status] ? `<span style="font-size:10px;color:var(--dim)">已结束</span>`
+            : `<input type="date" data-fu="${esc(a.jobId)}" value="${esc(a.nextFollowAt||"")}" class="${over?"trk-over":""}">`}</td>
+      <td>
+        <select data-st="${esc(a.jobId)}" aria-label="更新状态">
+          ${APP_ORDER.map(k => `<option value="${k}"${k===a.status?" selected":""}>${APP_ST[k].l}</option>`).join("")}
+        </select>
+        ${(a.url || (j&&j.platforms&&j.platforms[0])) ? `<a class="mini-btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(a.url || j.platforms[0].u)}" target="_blank" rel="noopener">原页</a>` : ""}
+        <button class="mini-btn" data-delapp="${esc(a.jobId)}">移除</button>
+      </td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="6"><div class="empty" style="border:0;background:transparent">
+      <div class="ico">◎</div><div class="t">还没有投递记录</div>
+      <div class="s">在「岗位中心」点「标记已投」，或在「投递中心」点「记录已发」，<br>记录会自动出现在这里并计入漏斗。</div></div></td></tr>`;
+
+  document.querySelectorAll("[data-st]").forEach(sel => sel.onchange = () => setAppStatus(sel.dataset.st, sel.value));
+  document.querySelectorAll("[data-fu]").forEach(inp => inp.onchange = () => {
+    const a = appOf(inp.dataset.fu);
+    if (a){ a.nextFollowAt = inp.value; saveApps(); renderTrack(); renderOverview(); }
+  });
+  document.querySelectorAll("[data-delapp]").forEach(b => {
+    b.onclick = (e) => {
+      e.stopPropagation();
+      const id = b.dataset.delapp;
+      if (!confirm("删除这条投递记录？\n\n只删除「已投」这一条状态记录：\n· 岗位本身仍在岗位库，可正常查看\n· 不会删除任何简历或话术文件\n· 漏斗计数相应减少\n\n此操作不可撤销。")) return;
+      apps = apps.filter(a => a.jobId !== id);
+      delete applied[id];
+      saveApps(); saveApplied(); renderTrack(); renderOverview();
+    };
+  });
+
+  /* 补录下拉：全部非重复、未记录过的岗位 */
+  const cand = JOBS.filter(j => j.stage !== "duplicate" && !appOf(j.id))
+    .sort((a,b) => (scNum(b) ?? -1) - (scNum(a) ?? -1));
+  document.getElementById("trkPick").innerHTML = cand.length
+    ? `<option value="">补录：选一个已投的岗位（${cand.length} 个可选）</option>` +
+      cand.map(j => `<option value="${esc(j.id)}">${esc(j.title)} · ${esc(j.company)}${scNum(j)!==null?"（"+j.score+"%）":""}</option>`).join("")
+    : `<option value="">没有可补录的岗位</option>`;
+
+  document.getElementById("trkNote").innerHTML =
+    `<b>口径</b>：已查看/已回复/面试/Offer 为累计口径（拿到面试的必然已回复），分母是已投递数。` +
+    `「未通过」「无回应」不计入后续环节，避免失败记录稀释转化率。` +
+    `<br><b>数据存在哪</b>：本机浏览器（localStorage）。换手机或清缓存前，请点「导出记录」存一份 JSON，在新设备点「导入记录」即可恢复。`;
+}
+
+function exportApps(){
+  const data = { kind:"job-workbench-apps", v:1, exportedAt:new Date().toISOString(), count:apps.length, apps:apps };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type:"application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "投递记录-" + new Date().toISOString().slice(0,10) + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast("已导出 " + apps.length + " 条记录");
+}
+function importApps(file){
+  const fr = new FileReader();
+  fr.onload = () => {
+    try{
+      const o = JSON.parse(fr.result);
+      const inc = Array.isArray(o) ? o : (o.apps || []);
+      let add = 0, upd = 0;
+      inc.forEach(x => {
+        if (!x || !x.jobId) return;
+        const old = appOf(x.jobId);
+        if (!old){ apps.push(x); add++; }
+        else {
+          /* 同一岗位以事件更多/时间更晚者为准 */
+          const ta = String((old.events||[]).slice(-1)[0]?.at || old.appliedAt || "");
+          const tb = String((x.events||[]).slice(-1)[0]?.at || x.appliedAt || "");
+          if (tb > ta){ Object.assign(old, x); upd++; }
+        }
+      });
+      apps.forEach(a => { if (a.jobId) applied[a.jobId] = "done"; });
+      saveApps(); saveApplied(); renderTrack(); renderOverview();
+      toast("导入完成：新增 " + add + " 条，更新 " + upd + " 条");
+    }catch(e){ toast("文件格式不对，未导入"); }
+  };
+  fr.readAsText(file);
+}
+
+/* ===================== 简历管理 ===================== */
+function renderResume(){
+  /* 兜底：任何版本（含公开脱敏版）缺 resume 字段时不得白屏 */
+  const r = META.resume || { version:"未提供", file:"—", size:"—", updated:"—", target:"—" };
+  document.getElementById("resBox").innerHTML = `
+    <div class="box-h"><b>正式简历</b><span class="r">${esc(r.version)}</span></div>
+    <div class="box-b">
+      <div style="font-size:12.5px;font-weight:600;line-height:1.45;word-break:break-all">${esc(String(r.file || "—").split("/").pop())}</div>
+      <div style="font-size:10.5px;color:var(--dim);margin-top:4px">${esc(r.size)} · ${esc(r.updated)}</div>
+      <dl class="kv" style="margin-top:12px">
+        <dt>求职方向</dt><dd>${esc(r.target)}</dd>
+        <dt>经验</dt><dd>${esc(META.candidate.years)}</dd>
+        <dt>核心领域</dt><dd>${esc(META.candidate.focus)}</dd>
+        <dt>状态</dt><dd>正式稿冻结中，不静默替换</dd>
+      </dl>
+      <a class="mini-btn" style="display:inline-flex;margin-top:12px;height:28px;padding:0 12px"
+         href="${esc(r.file)}" target="_blank" rel="noopener">打开 / 下载简历</a>
+    </div>`;
+
+  const st = { ok:["d3","已就绪"], partial:["d4","部分完成"], todo:["d0","未执行"] };
+  document.getElementById("pmBox").innerHTML = `
+    <div class="box-h"><b>各平台简历状态</b><span class="r">来自 12-04 核对记录</span></div>
+    <div class="box-b" style="padding:0">
+      <table class="jtable" aria-label="各平台简历状态">
+        <thead><tr><th scope="col" style="width:22%">平台</th><th scope="col" style="width:26%">在线简历</th><th scope="col" style="width:22%">附件</th><th scope="col" style="width:14%">状态</th><th scope="col">备注</th></tr></thead>
+        <tbody>${META.platforms.map(p => {
+          const [cls, txt] = st[p.state] || st.todo;
+          return `<tr style="cursor:default">
+            <td style="font-weight:600">${esc(p.name)}</td>
+            <td style="color:var(--ink-2)">${esc(p.online)}</td>
+            <td style="color:var(--ink-2)">${esc(p.attach)}</td>
+            <td><span class="tag ${cls}">${txt}</span></td>
+            <td style="font-size:10px;color:var(--dim)">${esc(p.note)}</td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table>
+    </div>`;
+}
+
+/* ===================== 自动化管理 ===================== */
+function renderAuto(){
+  const sd = staleDays();
+  const running = sd < 2;
+  const scanRows = JOBS.slice().sort((a,b) => String(b.firstSeenAt||"").localeCompare(String(a.firstSeenAt||"")));
+  const lastNew = scanRows[0] ? String(scanRows[0].firstSeenAt||"").slice(0,10) : "—";
+  /* 按天统计新增，如实展示「每天扒到几个」 */
+  const byDay = {};
+  JOBS.forEach(j => { const d = String(j.firstSeenAt||"").slice(0,10); if (d) byDay[d] = (byDay[d]||0)+1; });
+  const dayRows = Object.keys(byDay).sort().reverse().slice(0,7);
+  document.getElementById("taskBox").innerHTML = `
+    <div class="stage" style="margin-bottom:12px">
+      <span class="n" style="width:80px">岗位抓取</span>
+      <div style="flex:1;font-size:11px;color:var(--ink-2)">
+        计划工作日每 2 小时一轮 · 结果写入 data/jobs.js<br>
+        <span style="color:var(--dim)">最后成功：${esc(META.updatedAt)}（${sd} 天前）· 最近新增日期：${esc(lastNew)}</span>
+      </div>
+      <span class="tag ${running ? "d3" : "d0"}">${running ? "运行中" : "已停滞 " + sd + " 天"}</span>
+    </div>
+    <div class="stage" style="margin-bottom:12px;align-items:flex-start">
+      <span class="n" style="width:80px">每日新增</span>
+      <div style="flex:1;font-size:11px;color:var(--ink-2);line-height:1.9">
+        ${dayRows.length ? dayRows.map(d => `<span class="pchip" style="margin-right:5px">${esc(d.slice(5))} · ${byDay[d]} 条</span>`).join("") : "—"}
+      </div>
+      <span class="tag d0">实存</span>
+    </div>
+    <div class="stage" style="margin-bottom:12px">
+      <span class="n" style="width:80px">Drive 同步</span>
+      <div style="flex:1;font-size:11px;color:var(--ink-2)">
+        报告与验收文档写入 09 目录<br>
+        <span style="color:var(--dim)">drive.file 已验证 · 续期已修复</span>
+      </div>
+      <span class="tag d3">可用</span>
+    </div>
+    <div class="stage">
+      <span class="n" style="width:80px">自动投递</span>
+      <div style="flex:1;font-size:11px;color:var(--ink-2)">
+        未启用 · 需本人授权并接入平台<br>
+        <span style="color:var(--dim)">当前只做备料 + 跳转 + 状态回填</span>
+      </div>
+      <span class="tag d0">未启用</span>
+    </div>`;
+
+  const rows = [
+    { n:"猎聘", st:"公开检索", cls:"d3", note:"可直接读取搜索页" },
+    { n:"BOSS 直聘", st:"需登录", cls:"d4", note:"未接入，0 条" },
+    { n:"前程无忧 51job", st:"需登录", cls:"d4", note:"未接入，0 条" },
+    { n:"智联招聘", st:"需登录", cls:"d4", note:"未接入，0 条" },
+    { n:"脉脉", st:"需登录", cls:"d4", note:"未接入，0 条" },
+    { n:"企业官网 / 猎头", st:"公开检索", cls:"d3", note:"部分可读" }
+  ];
+  document.getElementById("srcBox").innerHTML = rows.map(r => `
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:11px">
+      <span style="flex:1;font-weight:600">${r.n}</span>
+      <span style="font-size:9.5px;color:var(--dim)">${r.note}</span>
+      <span class="tag ${r.cls}">${r.st}</span>
+    </div>`).join("");
+}
+
+/* 轻提示：一次性创建，3 秒自动消失 */
+function toast(msg){
+  let el = document.getElementById("wbToast");
+  if (!el){
+    el = document.createElement("div");
+    el.id = "wbToast";
+    el.setAttribute("role","status");
+    el.style.cssText = "position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(8px);" +
+      "background:var(--ink);color:var(--card);font-size:12px;font-weight:600;padding:9px 16px;border-radius:20px;" +
+      "box-shadow:var(--shadow-lg);z-index:400;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;max-width:80vw;text-align:center";
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  requestAnimationFrame(() => { el.style.opacity = "1"; el.style.transform = "translateX(-50%) translateY(0)"; });
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateX(-50%) translateY(8px)"; }, 3000);
+}
+
+/* ===================== 启动 ===================== */
+function initTop(){
+  /* 公开脱敏版横幅：明确告诉用户这一版没有简历原件，避免误以为「简历按钮坏了」 */
+  if (META.publicEdition && META.publicEdition.enabled && !document.getElementById("pubBar")){
+    const bar = document.createElement("div");
+    bar.id = "pubBar";
+    bar.style.cssText = "position:sticky;top:0;z-index:90;background:var(--amber-soft);color:var(--amber-ink);" +
+      "border-bottom:1px solid var(--amber-line);font-size:11px;line-height:1.6;padding:7px 14px;text-align:center";
+    bar.innerHTML = "<b>公开脱敏版</b>　本页只含公开招聘信息，不含你的简历与话术原件。"
+      + "投递与材料请用完整版（同一个工作台，带完整材料）。";
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+  document.getElementById("sbTime").textContent = (META.updatedAt||"").slice(5);
+  document.getElementById("sbVer").textContent = "v" + (META.version || "0.3");
+  document.getElementById("navJobs").textContent = JOBS.length;
+  const nt = document.getElementById("navTrack");
+  if (nt) nt.textContent = apps.length;
+  renderDirSel();
+  const ti = document.getElementById("themeIco");
+  ti.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "☾" : "☀";
+
+  /* 投递追踪页按钮（页面结构常驻，一次性绑定） */
+  const bind = (id, ev, fn) => { const el = document.getElementById(id); if (el) el[ev] = fn; };
+  bind("trkAdd", "onclick", () => {
+    const sel = document.getElementById("trkPick");
+    const id = sel && sel.value;
+    if (!id) return toast("先在下拉里选一个岗位");
+    addApp(id, { note:"补录：已在平台投递" });
+    if (nt) nt.textContent = apps.length;
+    renderTrack(); renderOverview();
+    toast("已补录，可在下方跟进度");
+  });
+  bind("trkExport", "onclick", exportApps);
+  bind("trkImportBtn", "onclick", () => document.getElementById("trkImport").click());
+  bind("trkImport", "onchange", function(){ if (this.files && this.files[0]) importApps(this.files[0]); this.value = ""; });
+}
+document.getElementById("themeSwitch").onclick = () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("jm-theme", next);
+  document.getElementById("themeIco").textContent = next === "dark" ? "☾" : "☀";
+};
+document.getElementById("themeSwitch").ondblclick = () => {
+  localStorage.removeItem("jm-theme");
+  const h = new Date().getHours();
+  const t = (h>=6&&h<18) ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", t);
+  document.getElementById("themeIco").textContent = t === "dark" ? "☾" : "☀";
+};
+document.getElementById("btnRefresh").onclick = () => location.reload();
+/* 侧栏开合：同步遮罩、aria-expanded；Esc 与点遮罩均可关闭。
+   用函数声明，确保 renderRoute 早期调用时已提升可用 */
+function setSidebar(open){
+  const sb = document.getElementById("sidebar");
+  const mask = document.getElementById("sbMask");
+  const btn = document.getElementById("menuBtn");
+  if (sb) sb.classList.toggle("open", open);
+  if (mask) mask.classList.toggle("on", open);
+  if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+}
+document.getElementById("menuBtn").onclick = () => {
+  setSidebar(!document.getElementById("sidebar").classList.contains("open"));
+};
+const sbMaskEl = document.getElementById("sbMask");
+if (sbMaskEl) sbMaskEl.onclick = () => setSidebar(false);
+document.getElementById("btnMore").onclick = () => {
+  const r1 = document.getElementById("moreRow"), r2 = document.getElementById("moreRow2");
+  const show = r1.style.display === "none";
+  r1.style.display = r2.style.display = show ? "flex" : "none";
+  document.getElementById("btnMore").textContent = show ? "收起筛选" : "更多筛选";
+};
+document.getElementById("fSearch").value = prefs.q || "";
+document.getElementById("fSearch").oninput = (e) => {
+  prefs.q = e.target.value.trim(); savePrefs();
+  if (currentPage() !== "jobs") go("jobs"); else renderJobs();
+};
+window.addEventListener("hashchange", renderRoute);
+
+/* 打印前：强制一次性渲染完整岗位表，避免分批未完成导致清单缺行（H3） */
+window.addEventListener("beforeprint", () => {
+  try{
+    const pj = document.getElementById("page-jobs");
+    if (pj) pj.setAttribute("data-print-time", new Date().toLocaleString("zh-CN"));
+    const tbody = document.getElementById("jobTbody");
+    if (tbody && tbody.children.length < filteredJobs().length){
+      jobRenderToken++;                     /* 作废未完成的分批任务 */
+      const list = filteredJobs();
+      tbody.innerHTML = list.map(jobRowHTML).join("");
+      bindJobRows(document);
+    }
+  }catch(e){}
+});
+
+/* 降级提示：数据缺失或为空时，页面不白屏（H1） */
+function showDataError(kind, detail){
+  const titles = {
+    noload: "岗位数据未加载",
+    empty: "当前没有岗位数据"
+  };
+  const tips = {
+    noload: "未能读取 <code>data/jobs.js</code>。请确认该文件与 index.html 在同一目录下，且通过本地服务或 file:// 正常访问。",
+    empty: "数据文件已加载，但岗位列表为空。可能是导出结果为 0 条，请先运行采集与导出后再刷新。"
+  };
+  document.querySelectorAll(".page").forEach(el => el.classList.remove("on"));
+  const host = document.getElementById("page-overview");
+  host.classList.add("on");
+  host.innerHTML = `<div class="empty" style="margin-top:24px">
+    <div class="ico" aria-hidden="true">⚠</div>
+    <div class="t">${titles[kind] || "数据异常"}</div>
+    <div class="s">${tips[kind] || ""}<br><br>${esc(detail || "")}</div>
+    <div style="margin-top:14px"><button class="mini-btn" onclick="location.reload()">重新加载</button></div>
+  </div>`;
+  const t = document.getElementById("pageTitle");
+  if (t) t.textContent = "总览";
+}
+
+try{
+  if (!window.JOBS || !Array.isArray(window.JOBS)){
+    showDataError("noload", "window.JOBS 未定义");
+  } else if (JOBS.length === 0){
+    showDataError("empty", "JOBS.length = 0");
+  } else {
+    ensureQueue();
+    loadApps();
+    initTop();
+    renderFilters();
+    renderRoute();
+    /* 兼容旧深链 ?open=j1 */
+    const openId = new URLSearchParams(location.search).get("open");
+    if (openId) setTimeout(() => openModal(openId), 250);
+  }
+}catch(e){
+  showDataError("noload", e.message + " @ " + (e.stack||"").split("\n")[1]);
+  try{ console.error(e); }catch(_){}
+}
+
+</script>
+<!-- 投递材料弹窗（简历/话术） -->
+<div class="mat-modal" id="matModal">
+  <div class="mat-sheet">
+    <div class="mat-hd"><h3>材料</h3><button class="mat-x" onclick="document.getElementById('matModal').classList.remove('on')">✕</button></div>
+    <div class="mat-bd"></div>
+    <div class="mat-ft">
+      <button data-copy>复制全文</button>
+      <button class="pri" onclick="document.getElementById('matModal').classList.remove('on')">关闭</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
